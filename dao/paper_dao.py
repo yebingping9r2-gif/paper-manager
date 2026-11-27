@@ -86,7 +86,9 @@ def add_paper_with_file(conn, title: str, file_name: str, file_path: str,
         RETURNING id;
     """
     params = (title, author, publish_year, abstract, file_name, file_path)
+    # 插入并返回ID：既要取结果，也要提交事务
     result = execute_query(conn, sql, params, fetch=True, commit=True)
     paper_id = result[0]['id']
     logger.info(f"上传论文成功，ID: {paper_id}, 文件名: {file_name}")
     return paper_id
+

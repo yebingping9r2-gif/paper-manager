@@ -2,13 +2,18 @@
 from fastapi import APIRouter, Depends
 from dao.paper_dao import add_paper, get_paper_by_id, list_papers, update_paper, delete_paper
 from schemas.paper import PaperCreate, PaperUpdate
-from utils.response import success_response
+from utils.response import success_response, error_response
 from dao.db import get_db
 from fastapi import UploadFile, File, Form
 import os
 import uuid
 from config.db_config import UPLOAD_DIR
 from dao.paper_dao import add_paper_with_file
+from services.vector_store import PaperVectorStore
+from utils.pdf_parser import extract_text_from_pdf
+from utils.text_splitter import split_text_with_overlap
+from dao.paper_dao import get_paper_by_id
+from services.rag_service import rag_answer
 
 # 创建路由实例
 # prefix: 给该模块所有接口统一加前缀，不用每个都写 /papers
@@ -101,3 +106,77 @@ def upload_paper(
         data={"id": paper_id, "title": final_title, "file_name": file.filename},
         message="上传成功"
     )
+
+
+@router.post("/{paper_id}/build-index", summary="为论文构建向量索引")
+def build_paper_index(paper_id: int, conn = Depends(get_db)):
+    # 1. 校验论文是否存在
+    paper = get_paper_by_id(conn, paper_id)
+    if not paper or not paper.get("file_path"):
+        return error_response(code=404, message="论文不存在或未上传PDF")
+
+    try:
+        # 2. 提取文本 + 切分
+        full_text = extract_text_from_pdf(paper["file_path"])
+        chunks = split_text_with_overlap(full_text)
+
+        # 3. 构建向量索引
+        vector_store = PaperVectorStore(paper_id)
+        vector_store.build_index(chunks)
+
+        return success_response(
+            data={"paper_id": paper_id, "chunk_count": len(chunks)},
+            message="向量索引构建成功"
+        )
+    except Exception as e:
+        return error_response(message=f"构建失败: {str(e)}", code=500)
+
+
+
+@router.get("/{paper_id}/search", summary="语义检索论文相关片段")
+def search_paper(
+    paper_id: int,
+    query: str,
+    top_k: int = 3,
+    conn = Depends(get_db)
+):
+    paper = get_paper_by_id(conn, paper_id)
+    if not paper:
+        return error_response(code=404, message="论文不存在")
+
+    try:
+        vector_store = PaperVectorStore(paper_id)
+        results = vector_store.search(query, top_k=top_k)
+        return success_response(
+            data={"paper_id": paper_id, "query": query, "results": results},
+            message="检索成功"
+        )
+    except Exception as e:
+        return error_response(message=f"检索失败: {str(e)}", code=500)
+
+    #基于论文的RAG智能问答
+@router.get("/{paper_id}/qa", summary="基于论文的RAG智能问答")
+def paper_qa(
+    paper_id: int,
+    query: str,
+    top_k: int = 3,
+    conn = Depends(get_db)
+):
+    # 校验论文是否存在
+    paper = get_paper_by_id(conn, paper_id)
+    if not paper:
+        return error_response(code=404, message="论文不存在")
+
+    try:
+        result = rag_answer(paper_id, query, top_k=top_k)
+        return success_response(
+            data={
+                "paper_id": paper_id,
+                "query": query,
+                "answer": result["answer"],
+                "sources": result["sources"]
+            },
+            message="问答完成"
+        )
+    except Exception as e:
+        return error_response(message=f"问答失败: {str(e)}", code=500)

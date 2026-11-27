@@ -5,6 +5,7 @@ from config.logger import logger
 from utils.exceptions import DatabaseError
 from fastapi import Depends
 from typing import Generator
+#
 def get_db_connection():
     """获取数据库连接，用完记得关闭"""
     try:
@@ -16,36 +17,35 @@ def get_db_connection():
 
 def execute_query(conn, sql: str, params: tuple = None, fetch: bool = True, commit: bool = None):
     """
-    通用SQL执行工具
+    通用SQL执行工具（接收外部传入的连接）
     :param conn: 外部注入的数据库连接
     :param sql: SQL语句
     :param params: 参数元组
-    :param fetch: 是否提取返回结果
-    :param commit: 是否强制提交事务；为None时自动判断：fetch=False默认提交
+    :param fetch: 是否提取返回结果集（查询/RETURNING场景用True）
+    :param commit: 是否提交事务，默认None时自动根据fetch判断：查询不提交，写操作提交
     """
     cursor = None
     try:
         cursor = conn.cursor(cursor_factory=RealDictCursor)
         cursor.execute(sql, params)
 
-        # 自动判断是否需要提交
+        # 自动判断是否提交：默认查询不提交，写操作提交
         if commit is None:
             commit = not fetch
 
-        # 提取结果
-        result = None
+        # 先提取结果（如果需要），事务提交前仍可读取当前会话的结果
         if fetch:
             result = cursor.fetchall()
             result = [dict(row) for row in result]
         else:
             result = cursor.rowcount
 
-        # 提交事务
+        # 提交事务（如果需要）
         if commit:
             conn.commit()
 
         return result
-
+        
     except Exception as e:
         conn.rollback()
         logger.error(f"SQL执行失败: {sql}, 参数: {params}, 错误: {str(e)}")

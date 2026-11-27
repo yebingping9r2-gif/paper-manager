@@ -1,4 +1,6 @@
 # api_main.py
+import os
+os.environ["HF_ENDPOINT"] = "https://hf-mirror.com"
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from config.logger import logger
