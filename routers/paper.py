@@ -1,18 +1,23 @@
 # routers/paper.py
-from fastapi import APIRouter, Depends
-from dao.paper_dao import add_paper, get_paper_by_id, list_papers, update_paper, delete_paper
-from schemas.paper import PaperCreate, PaperUpdate
-from utils.response import success_response, error_response
-from dao.db import get_db
-from fastapi import UploadFile, File, Form
+from fastapi import APIRouter, Depends, UploadFile, File, Form
 import os
 import uuid
 from config.db_config import UPLOAD_DIR
-from dao.paper_dao import add_paper_with_file
+from config.logger import logger
+from dao.db import get_db
+from dao.paper_dao import (
+    add_paper,
+    add_paper_with_file,
+    get_paper_by_id,
+    list_papers,
+    update_paper,
+    delete_paper,
+)
+from schemas.paper import PaperCreate, PaperUpdate
+from utils.response import success_response, error_response
 from services.vector_store import PaperVectorStore
 from utils.pdf_parser import extract_text_from_pdf
 from utils.text_splitter import split_text_with_overlap
-from dao.paper_dao import get_paper_by_id
 from services.rag_service import rag_answer
 
 # 创建路由实例
@@ -155,28 +160,37 @@ def search_paper(
         return error_response(message=f"检索失败: {str(e)}", code=500)
 
     #基于论文的RAG智能问答
-@router.get("/{paper_id}/qa", summary="基于论文的RAG智能问答")
+@router.get("/{paper_id}/qa", summary="基于论文的RAG智能问答（混合检索+结构化输出）")
 def paper_qa(
     paper_id: int,
     query: str,
     top_k: int = 3,
+    use_hybrid: bool = True,
     conn = Depends(get_db)
 ):
+    """
+    智能问答接口
+    - use_hybrid: 是否开启混合检索（向量+关键词），默认开启
+    """
     # 校验论文是否存在
     paper = get_paper_by_id(conn, paper_id)
     if not paper:
         return error_response(code=404, message="论文不存在")
 
     try:
-        result = rag_answer(paper_id, query, top_k=top_k)
+        result = rag_answer(paper_id, query, top_k=top_k, use_hybrid=use_hybrid)
         return success_response(
             data={
                 "paper_id": paper_id,
                 "query": query,
-                "answer": result["answer"],
+                "summary": result["summary"],
+                "points": result["points"],
+                "references": result["references"],
                 "sources": result["sources"]
             },
             message="问答完成"
         )
     except Exception as e:
+        logger.error(f"问答接口异常: {str(e)}")
         return error_response(message=f"问答失败: {str(e)}", code=500)
+

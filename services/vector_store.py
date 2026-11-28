@@ -6,6 +6,7 @@ import numpy as np
 from config.logger import logger
 from services.embedding_service import encode_texts, encode_text
 from utils.exceptions import PaperManagerError
+from utils.bm25_retriever import BM25Retriever
 
 # 向量索引存储根目录
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -75,11 +76,72 @@ class PaperVectorStore:
         # 3. 组装返回结果
         results = []
         for score, idx in zip(scores[0], indices[0]):
-            if idx < len(self.chunks):
+            if 0 <= idx < len(self.chunks):
                 results.append({
                     "chunk": self.chunks[idx],
                     "similarity": round(float(score), 4)
                 })
 
-        logger.info(f"检索完成，召回{len(results)}条结果")
+        
+    def _min_max_normalize(self, scores: list[float]) -> list[float]:
+        """
+        最小-最大归一化：把分数缩放到 [0,1] 区间
+        解决两路分数量级不一致、无法直接加权的问题
+        """
+        if not scores:
+            return []
+        min_s, max_s = min(scores), max(scores)
+        if max_s - min_s < 1e-6:
+            return [1.0] * len(scores)
+        return [(s - min_s) / (max_s - min_s) for s in scores]
+
+    def hybrid_search(self, query: str, top_k: int = 3, dense_weight: float = 0.6, sparse_weight: float = 0.4) -> list[dict]:
+        """
+        混合检索：向量语义检索 + BM25关键词检索，加权融合后重排
+        :param dense_weight: 向量检索权重，默认0.6，语义匹配更重要
+        :param sparse_weight: 关键词检索权重，默认0.4
+        """
+        if self.index is None:
+            self.load_index()
+
+        # ========== 第一路：密集向量检索 ==========
+        query_vector = encode_text(query)
+        query_np = np.array([query_vector], dtype=np.float32)
+        dense_scores, dense_indices = self.index.search(query_np, len(self.chunks))  # 先召回全部，再融合
+        dense_score_map = {int(idx): float(score) for score, idx in zip(dense_scores[0], dense_indices[0]) if idx >= 0}
+
+        # ========== 第二路：稀疏BM25检索 ==========
+        bm25 = BM25Retriever(self.chunks)
+        bm25_results = bm25.search(query, top_k=len(self.chunks))
+        bm25_score_map = {item["index"]: item["bm25_score"] for item in bm25_results}
+
+        # ========== 两路分数归一化 + 加权融合 ==========
+        all_indices = set(dense_score_map.keys()) | set(bm25_score_map.keys())
+        final_scores = {}
+
+        # 先分别归一化
+        dense_norm = self._min_max_normalize(list(dense_score_map.values()))
+        dense_norm_map = {idx: s for idx, s in zip(dense_score_map.keys(), dense_norm)}
+        bm25_norm = self._min_max_normalize(list(bm25_score_map.values()))
+        bm25_norm_map = {idx: s for idx, s in zip(bm25_score_map.keys(), bm25_norm)}
+
+        # 加权求和
+        for idx in all_indices:
+            d_score = dense_norm_map.get(idx, 0.0)
+            b_score = bm25_norm_map.get(idx, 0.0)
+            final_scores[idx] = d_score * dense_weight + b_score * sparse_weight
+
+        # 按最终分数降序重排，取Top-K
+        sorted_indices = sorted(final_scores.items(), key=lambda x: x[1], reverse=True)[:top_k]
+
+        results = []
+        for idx, score in sorted_indices:
+            results.append({
+                "chunk": self.chunks[idx],
+                "similarity": round(score, 4),
+                "dense_score": round(dense_score_map.get(idx, 0), 4),
+                "bm25_score": round(bm25_score_map.get(idx, 0), 4)
+            })
+
+        logger.info(f"混合检索完成，召回{len(results)}条结果")
         return results

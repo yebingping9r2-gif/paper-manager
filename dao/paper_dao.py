@@ -11,7 +11,7 @@ def add_paper(conn,title: str, author: str = None, publish_year: int = None, abs
         VALUES (%s, %s, %s, %s)
         RETURNING id;
     """
-    result = execute_query(conn, sql, (title, author, publish_year, abstract), fetch=True)
+    result = execute_query(conn, sql, (title, author, publish_year, abstract), fetch=True, commit=True)
     paper_id = result[0]['id']
     logger.info(f"新增论文成功，ID: {paper_id}, 标题: {title}")
     return paper_id
