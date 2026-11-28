@@ -3,6 +3,7 @@ from config.logger import logger
 from services.vector_store import PaperVectorStore
 from llm.client import chat_with_llm
 from utils.exceptions import PaperManagerError
+from utils.query_rewriter import rewrite_query
 
 # ========== 格式化RAG系统提示词 ==========
 # 强制规定输出JSON结构，包含总结、分点结论、引用序号
@@ -32,33 +33,35 @@ def build_context(chunks: list[dict]) -> str:
         context_parts.append(f"[{idx}] {item['chunk']}")
     return "\n\n".join(context_parts)
 
-def rag_answer(paper_id: int, query: str, top_k: int = 3, use_hybrid: bool = True) -> dict:
+def rag_answer(
+    paper_id: int, 
+    query: str, 
+    top_k: int = 3, 
+    use_hybrid: bool = True,
+    use_rewrite: bool = True
+) -> dict:
     """
-    完整RAG问答：检索 → 组装上下文 → 大模型生成 → 结构化解析
-    :param use_hybrid: 是否使用混合检索，默认开启
+    完整RAG问答流程
+    :param use_rewrite: 是否开启查询改写优化，默认开启
     """
     try:
-        # 1. 召回相关片段
+        # ========== 新增：查询改写步骤 ==========
+        final_query = query
+        if use_rewrite:
+            final_query = rewrite_query(query)
+
         vector_store = PaperVectorStore(paper_id)
         if use_hybrid:
-            search_results = vector_store.hybrid_search(query, top_k=top_k)
+            search_results = vector_store.hybrid_search(final_query, top_k=top_k)
         else:
-            search_results = vector_store.search(query, top_k=top_k)
-
-        if not search_results:
-            return {
-                "summary": "未检索到相关文档内容，无法回答该问题。",
-                "points": [],
-                "references": [],
-                "sources": []
-            }
+            search_results = vector_store.search(final_query, top_k=top_k)
 
         # 2. 组装上下文
         context = build_context(search_results)
         system_prompt = RAG_SYSTEM_PROMPT.format(context=context)
 
         # 3. 调用大模型生成
-        raw_answer = chat_with_llm(query, system_prompt=system_prompt)
+        raw_answer = chat_with_llm(final_query, system_prompt=system_prompt)
 
         # 4. 解析JSON格式，失败则降级为纯文本
         try:

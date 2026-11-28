@@ -82,6 +82,9 @@ class PaperVectorStore:
                     "similarity": round(float(score), 4)
                 })
 
+        logger.info(f"检索完成，召回{len(results)}条结果")
+        return results
+
         
     def _min_max_normalize(self, scores: list[float]) -> list[float]:
         """

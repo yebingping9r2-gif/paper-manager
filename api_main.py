@@ -27,12 +27,6 @@ app.add_middleware(
 # 注册路由模块
 app.include_router(paper_router)
 app.include_router(ai_router)
-# 健康检查接口
-@app.get("/", summary="健康检查", tags=["系统"])
-def hello():
-    logger.info("收到健康检查请求")
-    return {"code": 200, "message": "服务运行正常", "data": "Hello FastAPI"}
-
 # 全局业务异常处理
 @app.exception_handler(PaperManagerError)
 async def paper_exception_handler(request: Request, exc: PaperManagerError):

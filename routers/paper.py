@@ -19,6 +19,7 @@ from services.vector_store import PaperVectorStore
 from utils.pdf_parser import extract_text_from_pdf
 from utils.text_splitter import split_text_with_overlap
 from services.rag_service import rag_answer
+from utils.query_rewriter import rewrite_query
 
 # 创建路由实例
 # prefix: 给该模块所有接口统一加前缀，不用每个都写 /papers
@@ -166,11 +167,13 @@ def paper_qa(
     query: str,
     top_k: int = 3,
     use_hybrid: bool = True,
+    use_rewrite: bool = True,
     conn = Depends(get_db)
 ):
     """
     智能问答接口
     - use_hybrid: 是否开启混合检索（向量+关键词），默认开启
+    - use_rewrite: 是否开启查询改写优化，默认开启
     """
     # 校验论文是否存在
     paper = get_paper_by_id(conn, paper_id)
@@ -178,7 +181,7 @@ def paper_qa(
         return error_response(code=404, message="论文不存在")
 
     try:
-        result = rag_answer(paper_id, query, top_k=top_k, use_hybrid=use_hybrid)
+        result = rag_answer(paper_id, query, top_k=top_k, use_hybrid=use_hybrid, use_rewrite=use_rewrite)
         return success_response(
             data={
                 "paper_id": paper_id,
