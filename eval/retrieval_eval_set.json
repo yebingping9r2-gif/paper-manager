@@ -1,0 +1,102 @@
+[
+  {
+    "query": "SASRec的全称是什么",
+    "relevant_indices": [0, 5]
+  },
+  {
+    "query": "SASRec的核心基础模块是什么",
+    "relevant_indices": [17, 19, 24]
+  },
+  {
+    "query": "SASRec训练使用的损失函数是什么",
+    "relevant_indices": [33, 34]
+  },
+  {
+    "query": "BPR的全称是什么，属于哪类推荐方法",
+    "relevant_indices": [43]
+  },
+  {
+    "query": "SASRec使用了什么优化器进行训练",
+    "relevant_indices": [34]
+  },
+  {
+    "query": "残差连接在SASRec里起到什么作用",
+    "relevant_indices": [26, 27, 28]
+  },
+  {
+    "query": "SASRec为什么需要加入位置编码",
+    "relevant_indices": [22, 23]
+  },
+  {
+    "query": "SASRec和FPMC模型有什么关系",
+    "relevant_indices": [34, 41]
+  },
+  {
+    "query": "论文实验用到了哪些公开数据集",
+    "relevant_indices": [42, 44, 46]
+  },
+  {
+    "query": "实验采用了哪两个Top-N评价指标",
+    "relevant_indices": [55, 56]
+  },
+  {
+    "query": "消融实验中去掉残差连接会对性能产生什么影响",
+    "relevant_indices": [59, 60, 61]
+  },
+  {
+    "query": "SASRec默认配置有多少个自注意力块",
+    "relevant_indices": [53, 54]
+  },
+  {
+    "query": "GRU4Rec属于什么类型的序列推荐模型",
+    "relevant_indices": [10, 47]
+  },
+  {
+    "query": "SASRec在训练速度上相比Caser、GRU4Rec+有什么优势",
+    "relevant_indices": [61, 62, 64]
+  },
+  {
+    "query": "Caser是基于什么结构的序列推荐模型",
+    "relevant_indices": [9, 48]
+  },
+  {
+    "query": "SASRec的时间复杂度主要来自哪个部分",
+    "relevant_indices": [35, 36]
+  },
+  {
+    "query": "层归一化LayerNorm的作用是什么",
+    "relevant_indices": [30, 31]
+  },
+  {
+    "query": "Dropout正则化的作用是什么",
+    "relevant_indices": [32, 33]
+  },
+  {
+    "query": "论文提出的四个研究问题RQ分别是什么",
+    "relevant_indices": [42, 43]
+  },
+  {
+    "query": "SASRec如何避免未来信息泄露，保证因果性",
+    "relevant_indices": [20, 21]
+  },
+  {
+    "query": "共享物品嵌入方案有什么好处",
+    "relevant_indices": [26, 27, 29]
+  },
+  {
+    "query": "去掉位置编码PE后，模型性能会怎么变化",
+    "relevant_indices": [56, 57, 59]
+  },
+  {
+    "query": "SASRec默认的最大序列长度n是多少",
+    "relevant_indices": [54, 55]
+  },
+  {
+    "query": "注意力权重可视化揭示了什么行为规律",
+    "relevant_indices": [65, 67, 68]
+  },
+  {
+    "query": "SASRec和FISM模型有什么关联",
+    "relevant_indices": [35, 36]
+  }
+]

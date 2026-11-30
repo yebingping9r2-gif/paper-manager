@@ -1,0 +1,19 @@
+{
+  "paper_id": 15,
+  "top_k": 3,
+  "query_count": 25,
+  "dense_retrieval": {
+    "query_count": 25,
+    "recall@3": 0.28,
+    "mrr": 0.3267
+  },
+  "hybrid_retrieval": {
+    "query_count": 25,
+    "recall@3": 0.3533,
+    "mrr": 0.34
+  },
+  "improvement": {
+    "recall_gain_percent": 26.18,
+    "mrr_gain_percent": 4.07
+  }
+}

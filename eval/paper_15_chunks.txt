@@ -1,0 +1,1275 @@
+===== 第 0 块 =====
+Self-Attentive Sequential Recommendation
+Wang-Cheng Kang, Julian McAuley
+UC San Diego
+{wckang,jmcauley}@ucsd.edu
+Abstract—Sequential dynamics are a key feature of many
+modern recommender systems, which seek to capture the ‘con- Expected
+Next Item
+text’ of users’ activities on the basis of actions they have
+performed recently. To capture such patterns, two approaches Prediction Layer
+have proliferated: Markov Chains (MCs) and Recurrent Neural
+Networks (RNNs). Markov Chains assume that a user’s next Point-Wise
+actioncanbepredictedonthebasisofjusttheirlast(orlastfew) FFN FFN FFN Feed Forward
+Network
+actions,whileRNNsinprincipleallowforlonger-termsemantics
+One Block
+tobeuncovered.Generallyspeaking,MC-basedmethodsperform (Can Stack More) Self Attention
+best in extremely sparse datasets, where m
+
+===== 第 1 块 =====
+msemantics
+One Block
+tobeuncovered.Generallyspeaking,MC-basedmethodsperform (Can Stack More) Self Attention
+best in extremely sparse datasets, where model parsimony is Layer
+critical, while RNNs perform better in denser datasets where
+higher model complexity is affordable. The goal of our work is Embedding
+to balance these two goals, by proposing a self-attention based Layer
+sequential model (SASRec) that allows us to capture long-term
+Training Action
+semantics (like an RNN), but, using an attention mechanism,
+Sequence
+makes its predictions based on relatively few actions (like an
+MC). At each time step, SASRec seeks to identify which items
+are ‘relevant’ from a user’s action history, and use them to
+predict the next item. Extensive empirical studies show that our
+Figure 1: A simplified 𝑠𝑠
+
+===== 第 2 块 =====
+re ‘relevant’ from a user’s action history, and use them to
+predict the next item. Extensive empirical studies show that our
+Figure 1: A simplified 𝑠𝑠1diagram s
+𝑠𝑠
+h2owing th
+𝑠𝑠
+e3training 𝑠𝑠4process of
+method outperforms various state-of-the-art sequential models SASRec. At each time step, the model considers all previous
+(includingMC/CNN/RNN-basedapproaches)onbothsparseand items, and uses attention to ‘focus on’ items relevant to the
+dense datasets. Moreover, the model is an order of magnitude next action.
+moreefficientthancomparableCNN/RNN-basedmodels.Visual-
+izationsonattentionweightsalsoshowhowourmodeladaptively
+handles datasets with various density, and uncovers meaningful
+patterns in activity sequences. Recently, a new sequential model Transfomer achieved state-
+of-the-art performan
+
+===== 第 3 块 =====
+ious density, and uncovers meaningful
+patterns in activity sequences. Recently, a new sequential model Transfomer achieved state-
+of-the-art performance and efficiency for machine translation
+I. INTRODUCTION tasks [3]. Unlike existing sequential models that use convolu-
+The goal of sequential recommender systems is to combine tional or recurrent modules, Transformer is purely based on
+personalized models of user behavior (based on historical a proposed attention mechanism called ‘self-attention,’ which
+activities) with some notion of ‘context’ on the basis of is highly efficient and capable of uncovering syntactic and
+users’ recent actions. Capturing useful patterns from sequential semantic patterns between words in a sentence.
+dynamics is challenging, primarily because the dimension of In
+
+===== 第 4 块 =====
+apturing useful patterns from sequential semantic patterns between words in a sentence.
+dynamics is challenging, primarily because the dimension of Inspired by this method, we seek to apply self-attention
+the input space grows exponentially with the number of past mechanismstosequentialrecommendationproblems.Ourhope
+actionsusedascontext.Researchinsequentialrecommendation isthatthisideacanaddressbothoftheproblemsoutlinedabove,
+is therefore largely concerned with how to capture these high- being on the one hand able to draw context from all actions in
+order dynamics succinctly. the past (like RNNs) but on the other hand being able to frame
+Markov Chains (MCs) are a classic example, which assume predictions in terms of just a small number of actions (like
+that the next action is conditioned o
+
+===== 第 5 块 =====
+ov Chains (MCs) are a classic example, which assume predictions in terms of just a small number of actions (like
+that the next action is conditioned on only the previous action MCs). Specifically, we build a Self-Attention based Sequential
+(or previous few), and have been successfully adopted to char- Recommendation model (SASRec), which adaptively assigns
+acterize short-range item transitions for recommendation [1]. weights to previous items at each time step (Figure 1).
+Another line of work uses Recurrent Neural Networks (RNNs) The proposed model significantly outperforms state-of-the-
+to summarize all previous actions via a hidden state, which is art MC/CNN/RNN-based sequential recommendation methods
+used to predict the next action [2]. on several benchmark datasets. In particular, we e
+
+===== 第 6 块 =====
+hich is art MC/CNN/RNN-based sequential recommendation methods
+used to predict the next action [2]. on several benchmark datasets. In particular, we examine
+Both approaches, while strong in specific cases, are some- performance as a function of dataset sparsity, where model
+what limited to certain types of data. MC-based methods, by performance aligns closely with the patterns described above.
+making strong simplifying assumptions, perform well in high- Duetotheself-attentionmechanism,SASRectendstoconsider
+sparsity settings, but may fail to capture the intricate dynamics long-range dependencies on dense datasets, while focusing on
+ofmorecomplexscenarios.ConverselyRNNs,whileexpressive, more recent activities on sparse datasets. This proves crucial
+require large amounts of data (an in partic
+
+===== 第 7 块 =====
+exscenarios.ConverselyRNNs,whileexpressive, more recent activities on sparse datasets. This proves crucial
+require large amounts of data (an in particular dense data) for adaptively handling datasets with varying density.
+before they can outperform simpler baselines. Furthermore, the core component (i.e., the self-attention
+8102
+guA
+02
+]RI.sc[
+1v18790.8081:viXra
+
+block)ofSASRecissuitableforparallelacceleration,resulting C. Sequential Recommendation
+inamodelthatisanorderofmagnitudefasterthanCNN/RNN-
+Many sequential recommender systems seek to model item-
+based alternatives. In addition, we analyze the complexity
+item transition matrices as a means of capturing sequential
+and scalability of SASRec, conduct a comprehensive ablation
+patterns among successive items. For instance, FPMC fuses
+stu
+
+===== 第 8 块 =====
+eans of capturing sequential
+and scalability of SASRec, conduct a comprehensive ablation
+patterns among successive items. For instance, FPMC fuses
+study to show the effect of key components, and visualize the
+an MF term and an item-item transition term to capture long-
+attention weights to qualitatively reveal the model’s behavior.
+term preferences and short-term transitions respectively [1].
+II. RELATEDWORK Essentially, the captured transition is a first-order Markov
+Several lines of work are closely related to ours. We first Chain(MC),whereashigher-orderMCsassumethenextaction
+discussgeneral,followedbytemporal,recommendation,before is related to several previous actions. Since the last visited
+discussing sequential recommendation (in particular MCs and item is often the key factor affecti
+
+===== 第 9 块 =====
+d to several previous actions. Since the last visited
+discussing sequential recommendation (in particular MCs and item is often the key factor affecting the user’s next action
+RNNs). Last we introduce the attention mechanism, especially (essentially providing ‘context’), first-order MC based methods
+the self-attention module which is at the core of our model. show strong performance, especially on sparse datasets [19].
+There are also methods adopting high-order MCs that consider
+A. General Recommendation
+more previous items [20], [21]. In particular, Convolutional
+Recommender systems focus on modeling the compatibil-
+Sequence Embedding (Caser), a CNN-based method, views
+ity between users and items, based on historical feedback
+the embedding matrix of L previous items as an ‘image’ and
+(e.g
+
+===== 第 10 块 =====
+), a CNN-based method, views
+ity between users and items, based on historical feedback
+the embedding matrix of L previous items as an ‘image’ and
+(e.g. clicks, purchases, likes). User feedback can be explicit
+applies convolutional operations to extract transitions [22].
+(e.g. ratings) or implicit (e.g. clicks, purchases, comments) [4],
+Other than MC-based methods, another line of work adopts
+[5]. Modeling implicit feedback can be challenging due to the
+RNNs to model user sequences [2], [23]–[25]. For example,
+ambiguity of interpreting ‘non-observed’ (e.g. non-purchased)
+GRU4Rec uses Gated Recurrent Units (GRU) to model click
+data. To address the problem, point-wise [4] and pairwise [5]
+sequences for session-based recommendation [2], and an
+methods are proposed to solve such challenges.
+imp
+
+===== 第 11 块 =====
+the problem, point-wise [4] and pairwise [5]
+sequences for session-based recommendation [2], and an
+methods are proposed to solve such challenges.
+improved version further boosts its Top-N recommendation
+Matrix Factorization (MF) methods seek to uncover latent
+performance [26]. In each time step, RNNs take the state from
+dimensionstorepresentusers’preferencesanditems’properties,
+thelaststepandcurrentactionasitsinput.Thesedependencies
+and estimate interactions through the inner product between
+make RNNs less efficient, though techniques like ‘session-
+the user and item embeddings [6], [7]. In addition,another line
+parallelism’ have been proposed to improve efficiency [2].
+of work is based on Item Similarity Models (ISM) and doesn’t
+explicitly model each user with latent factors (e.g. FISM [
+
+===== 第 12 块 =====
+ed to improve efficiency [2].
+of work is based on Item Similarity Models (ISM) and doesn’t
+explicitly model each user with latent factors (e.g. FISM [8]).
+They learn an item-to-item similarity matrix, and estimate a D. Attention Mechanisms
+user’s preference toward an item via measuring its similarities
+Attention mechanisms have been shown to be effective in
+with items that the user has interacted with before.
+various tasks such as image captioning [27] and machine
+Recently, due to their success in related problems, various
+translation [28], among others. Essentially the idea behind
+deep learning techniques have been introduced for recommen-
+such mechanisms is that sequential outputs (for example)
+dation [9]. One line of work seeks to use neural networks to
+each depend on ‘relevant’ parts o
+
+===== 第 13 块 =====
+uch mechanisms is that sequential outputs (for example)
+dation [9]. One line of work seeks to use neural networks to
+each depend on ‘relevant’ parts of some input that the model
+extract item features (e.g. images [10], [11], text [12], [13],
+should focus on successively. An additional benefit is that
+etc.) for content-aware recommendation. Another line of work
+attention-based methods are often more interpretable. Recently,
+seeks to replace conventional MF. For example, NeuMF [14]
+attentionmechanismshavebeenincorporatedintorecommender
+estimates user preferences via Multi-Layer Perceptions (MLP),
+systems [29]–[31]. For example, Attentional Factorization
+and AutoRec [15] predicts ratings using autoencoders.
+Machines (AFM) [30] learn the importance of each feature
+B. Temporal Recommendation in
+
+===== 第 14 块 =====
+orization
+and AutoRec [15] predicts ratings using autoencoders.
+Machines (AFM) [30] learn the importance of each feature
+B. Temporal Recommendation interaction for content-aware recommendation.
+Dating back to the Netflix Prize, temporal recommendation However, the attention technique used in the above is
+has shown strong performance on various tasks by explicitly essentially an additional component to the original model
+modeling the timestamp of users’ activities. TimeSVD++ [16] (e.g. attention+RNNs, attention+FMs, etc.). Recently, a purely
+achieved strong results by splitting time into several segments attention-based sequence-to-sequence method, Transfomer [3],
+and modeling users and items separately in each. Such models achievedstate-of-the-artperformanceandefficiencyonmachine
+are essen
+
+===== 第 15 块 =====
+thod, Transfomer [3],
+and modeling users and items separately in each. Such models achievedstate-of-the-artperformanceandefficiencyonmachine
+are essential to understand datasets that exhibit significant translation tasks which had previously been dominated by
+(short- or long-term) temporal ‘drift’ (e.g. ‘how have movie RNN/CNN-based approaches [32], [33]. The Transformer
+preferences changed in the last 10 years,’ or ‘what kind of model relies heavily on the proposed ‘self-attention’ modules
+businesses do users visit at 4pm?’, etc.) [16]–[18]. Sequential to capture complex structures in sentences, and to retrieve
+recommendation(ornext-itemrecommendation)differsslightly relevant words (in the source language) for generating the next
+from this setting, as it only considers the order of action
+
+===== 第 16 块 =====
+mmendation)differsslightly relevant words (in the source language) for generating the next
+from this setting, as it only considers the order of actions, and word(inthetargetlanguage).InspiredbyTransformer,weseek
+models sequential patterns which are independent of time. to build a new sequential recommendation model based upon
+Essentially, sequential models try to model the ‘context’ of the self-attention approach, though the problem of sequential
+users’ actions based on their recent activities, rather than recommendation is quite different from machine translation,
+considering temporal patterns per se. and requires specially designed models.
+
+Table I: Notation.
+B. Self-Attention Block
+Notation Description The scaled dot-product attention [3] is defined as:
+U,I useranditemset
+(cid:18) QKT(c
+
+===== 第 17 块 =====
+Table I: Notation.
+B. Self-Attention Block
+Notation Description The scaled dot-product attention [3] is defined as:
+U,I useranditemset
+(cid:18) QKT(cid:19)
+Su historical interaction sequence for a user u: Attention(Q,K,V)=softmax √ V, (2)
+(Su,Su,...,Su ) d
+1 2 |Su|
+d∈N latentvectordimensionality where Q represents the queries, K the keys and V the values
+n∈N maximumsequencelength (each row represents an item). Intuitively, the attention layer
+b∈N numberofself-attentionblocks
+M∈R|I|×d itemembeddingmatrix calculates a weighted sum of all values, where the weight
+P∈Rn×d positionalembeddingmatrix between query i and value j relates √ to the interaction between
+E(cid:98) ∈Rn×d inputembeddingmatrix query i and key j. The scale factor d is to avoid overly large
+S(b)∈Rn×d itemembeddingsaftertheb-
+
+===== 第 18 块 =====
+raction between
+E(cid:98) ∈Rn×d inputembeddingmatrix query i and key j. The scale factor d is to avoid overly large
+S(b)∈Rn×d itemembeddingsaftertheb-thself-attentionlayer values of the inner product, especially when the dimensionality
+F(b)∈Rn×d itemembeddingsaftertheb-thfeed-forwardnetwork
+is high.
+Self-Attention layer: In NLP tasks such as machine
+translation, attention mechanisms are typically used with
+III. METHODOLOGY K=V(e.g.usinganRNNencoder-decoderfortranslation:the
+encoder’s hidden states are keys and values, and the decoder’s
+In the setting of sequential recommendation, we are given hiddenstatesarequeries)[28].Recently,aself-attentionmethod
+a user’s action sequence Su =(S 1 u,S 2 u,...,S | u Su| ), and seek was proposed which uses the same objects as queries, keys,
+to predict the
+
+===== 第 19 块 =====
+onmethod
+a user’s action sequence Su =(S 1 u,S 2 u,...,S | u Su| ), and seek was proposed which uses the same objects as queries, keys,
+to predict the next item. During the training process, at time and values [3]. In our case, the self-attention operation takes
+step t, the model predicts the next item depending on the theembeddingE(cid:98) asinput,convertsittothreematricesthrough
+previous t items. As shown in Figure 1, it will be convenient linear projections, and feeds them into an attention layer:
+to think of the model’s input as (Su,Su,...,Su ) and its
+expected output as a ‘shifted’ vers
+1
+ion
+2
+of the s
+|
+a
+S
+m
+u|
+e
+−
+s
+1
+equence:
+S=SA(E(cid:98))=Attention(E(cid:98)WQ,E(cid:98)WK,E(cid:98)WV), (3)
+(S 2 u,S 3 u,...,S | u Su| ). In this section, we describe how we build where the projec
+
+===== 第 20 块 =====
+(cid:98))=Attention(E(cid:98)WQ,E(cid:98)WK,E(cid:98)WV), (3)
+(S 2 u,S 3 u,...,S | u Su| ). In this section, we describe how we build where the projection matrices WQ,WK,WV ∈ Rd×d. The
+a sequential recommendation model via an embedding layer, projections make the model more flexible. For example, the
+several self-attention blocks, and a prediction layer. We also model can learn asymmetric interactions (i.e., <query i, key
+analyze its complexity and further discuss how SASRec differs j> and <query j, key i> can have different interactions).
+from related models. Our notation is summarized in Table I. Causality: Duetothenatureofsequences,themodelshould
+consider only the first t items when predicting the (t+1)-st
+item. However, the t-th output of the self-attention layer (S )
+A. Embedding Laye
+
+===== 第 21 块 =====
+lshould
+consider only the first t items when predicting the (t+1)-st
+item. However, the t-th output of the self-attention layer (S )
+A. Embedding Layer t
+contains embeddings of subsequent items, which makes the
+We transform the training sequence (Su,Su,...,Su ) model ill-posed. Hence, we modify the attention by forbidding
+1 2 |Su|−1
+into a fixed-length sequence s = (s ,s ,...,s ), where n all links between Q and K (j >i).
+1 2 n i j
+represents the maximum length that our model can handle. If Point-Wise Feed-Forward Network: Though the self-
+the sequence length is greater than n, we consider the most attention is able to aggregate all previous items’ embeddings
+recent n actions. If the sequence length is less than n, we with adaptive weights, ultimately it is still a linear model. To
+repeate
+
+===== 第 22 块 =====
+items’ embeddings
+recent n actions. If the sequence length is less than n, we with adaptive weights, ultimately it is still a linear model. To
+repeatedly add a ‘padding’ item to the left until the length is endow the model with nonlinearity and to consider interactions
+n. We create an item embedding matrix M∈R|I|×d where d between different latent dimensions, we apply a point-wise
+is the latent dimensionality, and retrieve the input embedding two-layer feed-forward network to all S identically (sharing
+i
+matrix E∈Rn×d, where E =M . A constant zero vector parameters):
+i si
+0 is used as the embedding for the padding item.
+F =FFN(S )=ReLU(S W(1)+b(1))W(2)+b(2), (4)
+i i i
+Positional Embedding: As we will see in the next section,
+since the self-attention model doesn’t include any recurrent wher
+
+===== 第 23 块 =====
++b(1))W(2)+b(2), (4)
+i i i
+Positional Embedding: As we will see in the next section,
+since the self-attention model doesn’t include any recurrent where W(1),W(2) are d×d matrices and b(1),b(2) are d-
+or convolutional module, it is not aware of the positions of dimensional vectors. Note that there is no interaction between
+previousitems.Henceweinjectalearnablepositionembedding S i and S j (i(cid:54)=j), meaning that we still prevent information
+P∈Rn×d into the input embedding: leaks (from back to front).
+C. Stacking Self-Attention Blocks
+ 
+M +P
+s1 1 After the first self-attention block, F essentially aggregates
+E(cid:98) =  
+
+M s2
+..
++
+.
+P 2  
+
+(1) all previous items’ embeddings (i.e., E(cid:98) i
+j
+,j ≤i). However, it
+might be useful to learn more complex item transitions via
+M +P
+
+===== 第 24 块 =====
+P 2  
+
+(1) all previous items’ embeddings (i.e., E(cid:98) i
+j
+,j ≤i). However, it
+might be useful to learn more complex item transitions via
+M +P
+sn n another self-attention block based on F. Specifically, we stack
+the self-attention block (i.e., a self-attention layer and a feed-
+We also tried the fixed position embedding as used in [3],
+forward network), and the b-th (b>1) block is defined as:
+but found that this led to worse performance in our case. We
+analyze the effect of the position embedding quantitatively and S(b) =SA(F(b−1)),
+(5)
+qualitatively in our experiments. F(b) =FFN(S(b)), ∀i∈{1,2,...,n},
+i i
+
+and the 1-st block is defined as S(1) =S and F(1) =F. D. Prediction Layer
+However, when the network goes deeper, several problems Afterbself-attentionblocksthatadaptivelyandhiera
+
+===== 第 25 块 =====
+d as S(1) =S and F(1) =F. D. Prediction Layer
+However, when the network goes deeper, several problems Afterbself-attentionblocksthatadaptivelyandhierarchically
+become exacerbated: 1) the increased model capacity leads to extract information of previously consumed items, we predict
+overfitting; 2) the training process becomes unstable (due to thenextitem(giventhefirsttitems)basedonF(b).Specifically,
+t
+vanishing gradients etc.); and 3) models with more parameters we adopt an MF layer to predict the relevance of item i:
+often require more training time. Inspired by [3], We perform
+the following operations to alleviate these problems: r i,t =F( t b)NT i ,
+where r is the relevance of item i being the next item given
+g(x)=x+Dropout(g(LayerNorm(x))), i,t
+the first t items (i.e., s ,s ,...,s ), an
+
+===== 第 26 块 =====
+b)NT i ,
+where r is the relevance of item i being the next item given
+g(x)=x+Dropout(g(LayerNorm(x))), i,t
+the first t items (i.e., s ,s ,...,s ), and N ∈ R|I|×d is an
+1 2 t
+where g(x) represents the self attention layer or the feed- item embedding matrix. Hence, a high interaction score r i,t
+forward network. That is to say, for layer g in each block, we meansahighrelevance,andwecangeneraterecommendations
+apply layer normalization on the input x before feeding into g, by ranking the scores.
+apply dropout on g’s output, and add the input x to the final Shared Item Embedding: To reduce the model size and
+output. We introduce these operations below. alleviate overfitting, we consider another scheme which only
+uses a single item embedding M:
+Residual Connections: In some cases, multi-layer n
+
+===== 第 27 块 =====
+below. alleviate overfitting, we consider another scheme which only
+uses a single item embedding M:
+Residual Connections: In some cases, multi-layer neural
+networks have demonstrated the ability to learn meaningful r =F(b)MT. (6)
+i,t t i
+features hierarchically [34]. However, simply adding more
+layers did not easily correspond to better performance until Note that F(b) can be represented as a function depending
+t
+residual networks were proposed [35]. The core idea behind on the item embedding M: F(b) = f(M ,M ,...,M ).
+t s1 s2 st
+residual networks is to propagate low-layer features to higher A potential issue of using homogeneous item embeddings is
+layers by residual connection. Hence, if low-layer features are that their inner products cannot represent asymmetric item
+useful, the model ca
+
+===== 第 28 块 =====
+ngs is
+layers by residual connection. Hence, if low-layer features are that their inner products cannot represent asymmetric item
+useful, the model can easily propagate them to the final layer. transitions (e.g. item i is frequently bought after j, but not
+Similarly, we assume residual connections are also useful in vise versa), and thus existing methods like FPMC tend to use
+our case. For example, existing sequential recommendation heterogeneous item embeddings. However, our model doesn’t
+methods have shown that the last visited item plays a key have this issue since it learns a nonlinear transformation. For
+role on predicting the next item [1], [19], [21]. However, after example, the feed forward network can easily achieve the
+several self-attention blocks, the embedding of the last visi
+
+===== 第 29 块 =====
+[1], [19], [21]. However, after example, the feed forward network can easily achieve the
+several self-attention blocks, the embedding of the last visited asymmetry with the same item embedding: FFN(M )MT (cid:54)=
+i j
+item is entangled with all previous items; adding residual FFN(M )MT. Empirically, using a shared item embedding
+j i
+connections to propagate the last visited item’s embedding to significantly improves the performance of our model.
+the final layer would make it much easier for the model to Explicit User Modeling: To provide personalized recom-
+leverage low-layer information. mendations,existingmethodsoftentakeoneoftwoapproaches:
+Layer Normalization: Layer normalization is used to 1) learn an explicit user embedding representing user prefer-
+normalize the inputs across feature
+
+===== 第 30 块 =====
+Layer Normalization: Layer normalization is used to 1) learn an explicit user embedding representing user prefer-
+normalize the inputs across features (i.e., zero-mean and unit- ences(e.g.MF[40],FPMC[1]andCaser[22]);2)considerthe
+variance), which is beneficial for stabilizing and accelerating user’s previous actions, and induce an implicit user embedding
+neural network training [36]. Unlike batch normalization [37], from embeddings of visited items (e.g. FSIM [8], Fossil [21],
+the statistics used in layer normalization are independent of GRU4Rec [2]). Our method falls into the latter category, as we
+other samples in the same batch. Specifically, assuming the generateanembeddingF( n b) byconsideringallactionsofauser.
+input is a vector x which contains all features of a sample, the However,
+
+===== 第 31 块 =====
+lly, assuming the generateanembeddingF( n b) byconsideringallactionsofauser.
+input is a vector x which contains all features of a sample, the However, we can also insert an explicit user embedding at the
+operation is defined as: last layer, for example via addition: r =(U +F(b))MT
+u,i,t u t i
+where U is a user embedding matrix. However, we empirically
+x−µ
+LayerNorm(x)=α(cid:12) √ +β, find that adding an explicit user embedding doesn’t improve
+σ2+(cid:15)
+performance (presumably because the model already considers
+where (cid:12) is an element-wise product (i.e., the Hadamard all of the user’s actions).
+product), µ and σ are the mean and variance of x, α and
+E. Network Training
+β are learned scaling factors and bias terms.
+Recall that we convert each user sequence (excluding the
+Dropout: To
+
+===== 第 32 块 =====
+ce of x, α and
+E. Network Training
+β are learned scaling factors and bias terms.
+Recall that we convert each user sequence (excluding the
+Dropout: To alleviate overfitting problems in deep neural
+last action) (Su,Su,...,Su ) to a fixed length sequence
+networks,‘Dropout’regularizationtechniqueshavebeenshown 1 2 |Su|−1
+s={s ,s ,...,s }viatruncationorpaddingitems.Wedefine
+to be effective in various neural network architectures [38]. 1 2 n
+o as the expected output at time step t:
+The idea of dropout is simple: randomly ‘turn off’ neurons t
+
+with probability p during training, and use all neurons when <pad> if s is a padding item
+ t
+testing. Further analysis points out that dropout can be viewed
+o = s 1≤t<n ,
+t t+1
+as a form of ensemble learning which considers an enormous Su
+t=n
+number of
+
+===== 第 33 块 =====
+rther analysis points out that dropout can be viewed
+o = s 1≤t<n ,
+t t+1
+as a form of ensemble learning which considers an enormous Su
+t=n
+number of models (exponential in the number of neurons and |Su|
+input features) that share parameters [39]. We also apply a where <pad> indicates a padding item. Our model takes a
+dropout layer on the embedding E(cid:98). sequence s as input, the corresponding sequence o as expected
+
+output, and we adopt the binary cross entropy loss as the If we set the self-attention block to zero, use unshared
+objective function: item embeddings, and remove the position embedding,
+  SASRec reduces to FMC. Furthermore, SASRec is
+(cid:88) (cid:88) (cid:88) also closely related to Factorized Personalized Markov
+− log(σ(r
+ot,t
+))+ log(1−σ(r
+j,t
+)).
+Chains (FPMC) [1
+
+===== 第 34 块 =====
+e, SASRec is
+(cid:88) (cid:88) (cid:88) also closely related to Factorized Personalized Markov
+− log(σ(r
+ot,t
+))+ log(1−σ(r
+j,t
+)).
+Chains (FPMC) [1], which fuse MF with FMC to capture
+Su∈St∈[1,2,...,n] j(cid:54)∈Su
+user preferences and short-term dynamics respectively:
+Note that we ignore the terms where o =<pad>.
+t
+ThenetworkisoptimizedbytheAdamoptimizer[41],which P(j|u,i)∝[U ,M ]NT.
+u i j
+isavariantofStochasticGradientDescent(SGD)withadaptive
+moment estimation. In each epoch, we randomly generate one Following the reduction operations above for FMC, and
+negative item j for each time step in each sequence. More adding an explicit user embedding (via concatenation),
+implementation details are described later. SASRec is equivalent to FPMC.
+• Factorized Item Similarity Models [8]: FISM es
+
+===== 第 35 块 =====
+edding (via concatenation),
+implementation details are described later. SASRec is equivalent to FPMC.
+• Factorized Item Similarity Models [8]: FISM estimates
+F. Complexity Analysis
+a preference score toward item i by considering the
+Space Complexity: The learned parameters in our model similaritiesbetweenianditemstheuserconsumedbefore:
+are from the embeddings and parameters in the self-attention
+(cid:32) (cid:33)
+layers, feed-forward networks and layer normalization. The 1 (cid:88)
+P(j|u)∝ M NT.
+total number of parameters is O(|I|d+nd+d2), which is |Su| i j
+i∈Su
+moderate compared to other methods (e.g. O(|U|d+|I|d) for
+FPMC) since it does not grow with the number of users, and If we use one self-attention layer (excluding the feed-
+d is typically small in recommendation problems. forward n
+
+===== 第 36 块 =====
+grow with the number of users, and If we use one self-attention layer (excluding the feed-
+d is typically small in recommendation problems. forward network), set uniform attention weights (i.e.,
+Time Complexity: The computational complexity of our 1 ) on items, use unshared item embeddings, and
+|Su|
+model is mainly due to the self-attention layer and the feed- remove the position embedding, SASRec is reduced to
+forward network, which is O(n2d+nd2). The dominant term FISM. Thus our model can be viewed as an adaptive,
+is typically O(n2d) from the self-attention layer. However, hierarchical, sequential item similarity model for next
+a convenient property in our model is that the computation item recommendation.
+in each self-attention layer is fully parallelizable, which is
+MC-based Recommend
+
+===== 第 37 块 =====
+t property in our model is that the computation item recommendation.
+in each self-attention layer is fully parallelizable, which is
+MC-based Recommendation: Markov Chains (MC) can
+amenabletoGPUacceleration.Incontrast,RNN-basedmethods
+effectively capture local sequential patterns, assuming that the
+(e.g. GRU4Rec [2]) have a dependency on time steps (i.e.,
+next item is only dependent on the previous L items. Exiting
+computation on time step t must wait for results from time
+MC-based sequential recommendation methods rely on either
+stept-1),whichleadstoanO(n)timeonsequentialoperations.
+first-order MCs (e.g. FPMC [1], HRM [43], TransRec [19])
+We empirically find our method is over ten times faster than
+or high-order MCs (e.g. Fossil [21], Vista [20], Caser [22]).
+RNNandCNN-basedmethodswithGPUs
+
+===== 第 38 块 =====
+empirically find our method is over ten times faster than
+or high-order MCs (e.g. Fossil [21], Vista [20], Caser [22]).
+RNNandCNN-basedmethodswithGPUs(theresultissimilar
+The first group of methods tend to perform best on sparse
+to that in [3] for machine translation tasks), and the maximum
+datasets. In contrast, higher-order MC based methods have
+length n can easily scale to a few hundred which is generally
+two limitations: (1) The MC order L needs to be specified
+sufficient for existing benchmark datasets.
+before training, rather than being chosen adaptively; (2) The
+Duringtesting,foreachuser,aftercalculatingtheembedding
+performance and efficiency doesn’t scale well with the order
+F(b) , the process is the same as standard MF methods. (O(d)
+n L, hence L is typically small (e.g. less than
+
+===== 第 39 块 =====
+ciency doesn’t scale well with the order
+F(b) , the process is the same as standard MF methods. (O(d)
+n L, hence L is typically small (e.g. less than 5). Our method
+for evaluating the preference toward an item).
+resolves the first issue, since it can adaptively attend on related
+Handing Long Sequences: Thoughourexperimentsempir-
+previous items (e.g. focusing on just the last item on sparse
+ically verify the efficiency of our method, ultimately it cannot
+dataset, and more items on dense datasets). Moreover, our
+scale to very long sequences. A few options are promising to
+model is essentially conditioned on n previous items, and can
+investigate in the future: 1) using restricted self-attention [42]
+empirically scale to several hundred previous items, exhibiting
+whichonlyattendsonrecentaction
+
+===== 第 40 块 =====
+in the future: 1) using restricted self-attention [42]
+empirically scale to several hundred previous items, exhibiting
+whichonlyattendsonrecentactionsratherthanallactions,and
+performance gains with moderate increases in training time.
+distant actions can be considered in higher layers; 2) splitting
+RNN-basedRecommendation: Anotherlineofworkseeks
+long sequences into short segments as in [22].
+to use RNNs to model user action sequences [2], [17],
+G. Discussion [26]. RNNs are generally suitable for modeling sequences,
+though recent studies show CNNs and self-attention can be
+We find that SASRec can be viewed as a generalization of
+strongerinsomesequentialsettings[3],[44].Ourself-attention
+some classic CF models. We also discuss conceptually how
+based model can be derived from item similarity
+
+===== 第 41 块 =====
+esequentialsettings[3],[44].Ourself-attention
+some classic CF models. We also discuss conceptually how
+based model can be derived from item similarity models,
+our approach and existing methods handle sequence modeling.
+which are a reasonable alternative for sequence modeling
+Reduction to Existing Models:
+for recommendation. For RNNs, other than their inefficiency
+• Factorized Markov Chains: FMC factorizes a first-order
+in parallel computation (Section III-F), their maximum path
+item transition matrix, and predicts the next item j
+length (from an input node to related output nodes) is O(n).
+depending on the last item i:
+In contrast, our model has O(1) maximum path length, which
+P(j|i)∝MTN . can be beneficial for learning long-range dependencies [45].
+i j
+
+Table II: Dataset statistics (after
+
+===== 第 42 块 =====
+has O(1) maximum path length, which
+P(j|i)∝MTN . can be beneficial for learning long-range dependencies [45].
+i j
+
+Table II: Dataset statistics (after preprocessing)
+IV. EXPERIMENTS
+In this section, we present our experimental setup and avg. avg.
+Dataset #users #items actions actions #actions
+empirical results. Our experiments are designed to answer
+/user /item
+the following research questions:
+AmazonBeauty 52,024 57,289 7.6 6.9 0.4M
+RQ1: Does SASRec outperform state-of-the-art models AmazonGames 31,013 23,715 9.3 12.1 0.3M
+including CNN/RNN based methods? Steam 334,730 13,047 11.0 282.5 3.7M
+MovieLens-1M 6,040 3,416 163.5 289.1 1.0M
+RQ2: What is the influence of various components in the
+SASRec architecture?
+RQ3: What is the training efficiency and scalability (regard-
+• PopRec: This is a
+
+===== 第 43 块 =====
+t is the influence of various components in the
+SASRec architecture?
+RQ3: What is the training efficiency and scalability (regard-
+• PopRec: This is a simple baseline that ranks items
+ing n) of SASRec?
+according to their popularity (i.e., number of associated
+RQ4: Are the attention weights able to learn meaningful
+actions).
+patterns related to positions or items’ attributes?
+• Bayesian Personalized Ranking (BPR) [5]: BPR is a
+classic method for learning personalized rankings from
+A. Datasets
+implicit feedback. Biased matrix factorization is used as
+We evaluate our methods on four datasets from three real the underlying recommender.
+world applications. The datasets vary significantly in domains,
+The second group contains sequential recommendation
+platforms, and sparsity:
+methods based on fi
+
+===== 第 44 块 =====
+ications. The datasets vary significantly in domains,
+The second group contains sequential recommendation
+platforms, and sparsity:
+methods based on first order Markov chains, which consider
+• Amazon: A series of datasets introduced in [46], com- the last visited item:
+prising large corpora of product reviews crawled from • Factorized Markov Chains (FMC): A first-order
+Amazon.com. Top-level product categories on Amazon are Markov chain method. FMC factorizes an item transi-
+treated as separate datasets. We consider two categories, tion matrix using two item embeddings, and generates
+‘Beauty,’ and ‘Games.’ This dataset is notable for its high recommendations depending only on the last visited item.
+sparsity and variability. • Factorized Personalized Markov Chains (FPMC) [1]:
+• Steam:Weintrod
+
+===== 第 45 块 =====
+ecommendations depending only on the last visited item.
+sparsity and variability. • Factorized Personalized Markov Chains (FPMC) [1]:
+• Steam:WeintroduceanewdatasetcrawledfromSteam,a FPMC uses a combination of matrix factorization and
+large online video game distribution platform. The dataset factorized first-order Markov chains as its recommender,
+contains 2,567,538 users, 15,474 games and 7,793,069 which captures users’ long-term preferences as well as
+English reviews spanning October 2010 to January 2018. item-to-item transitions.
+The dataset also includes rich information that might • Translation-based Recommendation (TransRec) [19]:
+be useful in future work, like users’ play hours, pricing A state-of-the-art first-order sequential recommendation
+information, media score, category, dev
+
+===== 第 46 块 =====
+seful in future work, like users’ play hours, pricing A state-of-the-art first-order sequential recommendation
+information, media score, category, developer (etc.). method which models each user as a translation vector to
+• MovieLens: A widely used benchmark dataset for evalu- capture the transition from the current item to the next.
+atingcollaborativefilteringalgorithms.Weusetheversion
+The last group contains deep-learning based sequential rec-
+(MovieLens-1M) that includes 1 million user ratings.
+ommender systems, which consider several (or all) previously
+We followed the same preprocessing procedure from [1], visited items:
+[19], [21]. For all datasets, we treat the presence of a review • GRU4Rec [2]: A seminal method that uses RNNs to
+or rating as implicit feedback (i.e., the user inter
+
+===== 第 47 块 =====
+all datasets, we treat the presence of a review • GRU4Rec [2]: A seminal method that uses RNNs to
+or rating as implicit feedback (i.e., the user interacted with the model user action sequences for session-based recom-
+item) and use timestamps to determine the sequence order of mendation. We treat each user’s feedback sequence as a
+actions. We discard users and items with fewer than 5 related session.
+actions. For partitioning, we split the historical sequence Su • GRU4Rec+ [26]: An improved version of GRU4Rec,
+for each user u into three parts: (1) the most recent action which adopts a different loss function and sampling
+S | u Su| for testing, (2) the second most recent action S | u Su|−1 strategy, and shows significant performance gains on Top-
+for validation, and (3) all remaining action
+
+===== 第 48 块 =====
+, (2) the second most recent action S | u Su|−1 strategy, and shows significant performance gains on Top-
+for validation, and (3) all remaining actions for training. Note N recommendation.
+that during testing, the input sequences contain training actions • Convolutional Sequence Embeddings (Caser) [22]: A
+and the validation action. recently proposed CNN-based method capturing high-
+Data statistics are shown in Table II. We see that the two orderMarkovchainsbyapplyingconvolutionaloperations
+Amazon datasets have the fewest actions per user and per item on the embedding matrix of the L most recent items,
+(on average), Steam has a high average number of actions per and achieves state-of-the-art sequential recommendation
+item, and MovieLens-1m is the most dense dataset. performance.
+Since other
+
+===== 第 49 块 =====
+mber of actions per and achieves state-of-the-art sequential recommendation
+item, and MovieLens-1m is the most dense dataset. performance.
+Since other sequential recommendation methods
+B. Comparison Methods
+(e.g. PRME [47], HRM [43], Fossil [21]) have been
+To show the effectiveness of our method, we include three outperformed on similar datasets by baselines among those
+groups of recommendation baselines. The first group includes above,weomitcomparisonagainstthem.Wealsodon’tinclude
+general recommendation methods which only consider user temporal recommendation methods like TimeSVD++ [16] and
+feedback without considering the sequence order of actions: RRN [17], which differ in setting from what we consider here.
+
+Table III: Recommendation performance. The best performing method in each row
+
+===== 第 50 块 =====
+actions: RRN [17], which differ in setting from what we consider here.
+
+Table III: Recommendation performance. The best performing method in each row is boldfaced, and the second best method in
+each row is underlined. Improvements over non-neural and neural approaches are shown in the last two columns respectively.
+(a) (b) (c) (d) (e) (f) (g) (h) (i) Improvementvs.
+Dataset Metric PopRec BPR FMC FPMC TransRec GRU4Rec GRU4Rec+ Caser SASRec (a)-(e) (f)-(h)
+Hit@10 0.4003 0.3775 0.3771 0.4310 0.4607 0.2125 0.3949 0.4264 0.4854 5.4% 13.8%
+Beauty
+NDCG@10 0.2277 0.2183 0.2477 0.2891 0.3020 0.1203 0.2556 0.2547 0.3219 6.6% 25.9%
+Hit@10 0.4724 0.4853 0.6358 0.6802 0.6838 0.2938 0.6599 0.5282 0.7410 8.5% 12.3%
+Games
+NDCG@10 0.2779 0.2875 0.4456 0.4680 0.4557 0.1837 0.4759 0.3214 0.5360 14.5% 12.6%
+Hi
+
+===== 第 51 块 =====
+.6358 0.6802 0.6838 0.2938 0.6599 0.5282 0.7410 8.5% 12.3%
+Games
+NDCG@10 0.2779 0.2875 0.4456 0.4680 0.4557 0.1837 0.4759 0.3214 0.5360 14.5% 12.6%
+Hit@10 0.7172 0.7061 0.7731 0.7710 0.7624 0.4190 0.8018 0.7874 0.8729 13.2% 8.9%
+Steam
+NDCG@10 0.4535 0.4436 0.5193 0.5011 0.4852 0.2691 0.5595 0.5381 0.6306 21.4% 12.7%
+Hit@10 0.4329 0.5781 0.6986 0.7599 0.6413 0.5581 0.7501 0.7886 0.8245 8.5% 4.6%
+ML-1M
+NDCG@10 0.2377 0.3287 0.4676 0.5176 0.3969 0.3381 0.5513 0.5538 0.5905 14.1% 6.6%
+For fair comparison, we implement BPR, FMC, FPMC, and E. Recommendation Performance
+TransRec using TemsorFlow with the Adam [41] optimizer.
+For GRU4Rec, GRU4Rec+, and Caser, we use code provided Table III presents the recommendation performance of all
+methodsonthefourdatasets(RQ1).Byconsideringthesecond
+by the co
+
+===== 第 52 块 =====
+nd Caser, we use code provided Table III presents the recommendation performance of all
+methodsonthefourdatasets(RQ1).Byconsideringthesecond
+by the corresponding authors. For all methods except PopRec,
+best methods across all datasets, a general pattern emerges
+we consider latent dimensions d from {10,20,30,40,50}. For
+with non-neural methods (i.e., (a)-(e)) performing better on
+BPR, FMC, FPMC, and TransRec, the (cid:96) regularizer is chosen
+2
+sparse datasets and neural approaches (i.e., (f)-(h)) performing
+from {0.0001,0.001,0.01,0.1,1}. All other hyperparameters
+better on denser datasets. Presumably this owes to neural
+andinitializationstrategiesarethosesuggestedbythemethods’
+approaches having more parameters to capture high order
+authors.Wetunehyper-parametersusingthevalidationset,and
+
+===== 第 53 块 =====
+ategiesarethosesuggestedbythemethods’
+approaches having more parameters to capture high order
+authors.Wetunehyper-parametersusingthevalidationset,and
+transitions (i.e., they are expressive but easily overfit), whereas
+terminate training if validation performance doesn’t improve
+carefully designed but simpler models are more effective in
+for 20 epochs.
+high-sparsity settings.
+OurmethodSASRecoutperformsallbaselinesonbothsparse
+C. implementation Details
+and dense datasets, and gains 6.9% Hit Rate and 9.6% NDCG
+For the architecture in the default version of SASRec, we improvements (on average) against the strongest baseline. One
+use two self-attention blocks (b = 2), and use the learned likely reason is that our model can adaptively attend items
+positionalembedding.Itemembeddingsintheembedding
+
+===== 第 54 块 =====
+ntion blocks (b = 2), and use the learned likely reason is that our model can adaptively attend items
+positionalembedding.Itemembeddingsintheembeddinglayer within different ranges on different datasets (e.g. only the
+and prediction layer are shared. We implement SASRec with previous item on sparse datasets and more on dense datasets).
+TensorFlow. The optimizer is the Adam optimizer [41], the We further analyze this behavior in Section IV-H.
+learning rate is set to 0.001, and the batch size is 128. The In Figure 2 we also analyze the effect of a key hyper-
+dropout rate of turning off neurons is 0.2 for MovieLens-1m parameter, the latent dimensionality d, by showing NDCG@10
+and 0.5 for the other three datasets due to their sparsity. The of all methods with d varying from 10 to 50. We see tha
+
+===== 第 55 块 =====
+ionality d, by showing NDCG@10
+and 0.5 for the other three datasets due to their sparsity. The of all methods with d varying from 10 to 50. We see that
+maximum sequence length n is set to 200 for MovieLens-1m our model typically benefits from larger numbers of latent
+and 50 for the other three datasets, i.e., roughly proportional to dimensions. For all datasets, our model achieves satisfactory
+the mean number of actions per user. Performance of variants performance with d≥40.
+and different hyper-parameters is examined below.
+All code and data shall be released at publication time.
+F. Ablation Study
+D. Evaluation Metrics Since there are many components in our architecture, we
+analyze their impacts via an ablation study (RQ2). Table IV
+We adopt two common Top-N metrics, Hit Rate@10 and
+shows
+
+===== 第 56 块 =====
+omponents in our architecture, we
+analyze their impacts via an ablation study (RQ2). Table IV
+We adopt two common Top-N metrics, Hit Rate@10 and
+showstheperformanceofourdefaultmethodandits8variants
+NDCG@10, to evaluate recommendation performance [14],
+on all four dataset (with d = 50). We introduce the variants
+[19]. Hit@10 counts the fraction of times that the ground-truth
+and analyze their effect respectively:
+next item is among the top 10 items, while NDCG@10 is a
+position-aware metric which assigns larger weights on higher • (1) Remove PE (Positional Embedding): Without the
+positions. Note that since we only have one test item for each positional embedding P, the attention weight on each
+user, Hit@10 is equivalent to Recall@10, and is proportional item depends only on item embeddings.
+
+===== 第 57 块 =====
+sitional embedding P, the attention weight on each
+user, Hit@10 is equivalent to Recall@10, and is proportional item depends only on item embeddings. That is to say,
+to Precision@10. the model makes recommendations based on users’ past
+To avoid heavy computation on all user-item pairs, we actions, but their order doesn’t matter. This variant might
+followed the strategy in [14], [48]. For each user u, we be suitable for sparse datasets, where user sequences
+randomly sample 100 negative items, and rank these items are typically short. This variant performs better then the
+with the ground-truth item. Based on the rankings of these 101 default model on the sparsest dataset (Beauty), but worse
+items, Hit@10 and NDCG@10 can be evaluated. on other denser datasets.
+
+SASRec Caser GRU4Rec+ GRU4Rec T
+
+===== 第 58 块 =====
+del on the sparsest dataset (Beauty), but worse
+items, Hit@10 and NDCG@10 can be evaluated. on other denser datasets.
+
+SASRec Caser GRU4Rec+ GRU4Rec TransRec FPMC FMC BPR
+0.60
+0.35 0.65 0.60
+0.55 0.5 0.60 0.55
+0.500.30 0.55 0.50
+0.450.25 0.4 0.50 0.45
+0.45
+0.40 0.3 0.40 0.40
+0.35 0.20 0.35 0.35
+0.300.15 0.2 0.30 0.30
+0.25 0.25
+0.250.10 0.1 0.20 0.20
+10 20 30 40 50 10 20 30 40 50 10 20 30 40 50 10 20 30 40 50
+0.20 d d d d
+10 20 30 40 50
+K
+(a) Beauty (b) Games (c) Steam (d) ML-1M
+Figure 2: Effect of the latent dimensionality d on ranking performance (NDCG@10).
+Table IV: Ablation analysis (NDCG@10) on four datasets.
+slightly worse than single-head attention in our case. This
+Performance better than the default version is boldfaced. ‘↓’
+might owe to the small d in our problem (d = 512 in
+indic
+
+===== 第 59 块 =====
+ad attention in our case. This
+Performance better than the default version is boldfaced. ‘↓’
+might owe to the small d in our problem (d = 512 in
+indicates a severe performance drop (more than 10%).
+Transformer),whichisnotsuitablefordecompositioninto
+smaller subspaces.
+Architecture Beauty Games Steam ML-1M
+(0)Default 0.3142 0.5360 0.6306 0.5905
+(1)RemovePE 0.3183 0.5301 0.6036 0.5772 G. Training Efficiency & Scalability
+(2)UnsharedIE 0.2437↓ 0.4266↓ 0.4472↓ 0.4557↓
+(3)RemoveRC 0.2591↓ 0.4303↓ 0.5693 0.5535 We evaluate two aspects of the training efficiency (RQ3)
+(4)RemoveDropout 0.2436↓ 0.4375↓ 0.5959 0.5801
+of our model: Training speed (time taken for one epoch
+(5)0Block(b=0) 0.2620↓ 0.4745↓ 0.5588↓ 0.4830↓
+(6)1Block(b=1) 0.3066 0.5408 0.6202 0.5653 of training) and convergence time (time
+
+===== 第 60 块 =====
+taken for one epoch
+(5)0Block(b=0) 0.2620↓ 0.4745↓ 0.5588↓ 0.4830↓
+(6)1Block(b=1) 0.3066 0.5408 0.6202 0.5653 of training) and convergence time (time taken to achieve
+(7)3Blocks(b=3) 0.3078 0.5312 0.6275 0.5931 satisfactory performance). We also examine the scalability of
+(8)Multi-Head 0.3080 0.5311 0.6272 0.5885
+our model in terms of the maximum length n. All experiments
+are conducted with a single GTX-1080 Ti GPU.
+TrainingEfficiency: Figure3demonstratestheefficiencyof
+• (2)UnsharedIE(ItemEmbedding):Wefindthatusingtwo deeplearningbasedmethodswithGPUacceleration.GRU4Rec
+item embeddings consistently impairs the performance, is omitted due to its inferior performance. For fair comparison,
+presumably due to overfitting. there are two training options for Caser and GRU4Rec+: using
+• (3) Remove
+
+===== 第 61 块 =====
+ts inferior performance. For fair comparison,
+presumably due to overfitting. there are two training options for Caser and GRU4Rec+: using
+• (3) Remove RC (Residual Connections): Without residual complete training data or just the most recent 200 actions (as
+connections, we find that performance is significantly in SASRec). For computing speed, SASRec only spends 1.7
+worse. Presumably this is because information in lower seconds on model updates for one epoch, which is over 11
+layers (e.g. the last item’s embedding and the output of times faster than Caser (19.1s/epoch) and 18 times faster than
+the first block) can not be easily propagated to the final GRU4Rec+ (30.7s/epoch). We also see that SASRec converges
+layer, and this information is highly useful for making to optimal performance wit
+
+===== 第 62 块 =====
+the final GRU4Rec+ (30.7s/epoch). We also see that SASRec converges
+layer, and this information is highly useful for making to optimal performance within around 350 seconds on ML-1M
+recommendations, especially on sparse datasets. whileothermodelsrequiremuchlonger.Wealsofindthatusing
+• (4) Remove Dropout: Our results show that dropout can full data leads to better performance for Caser and GRU4Rec+.
+effectively regularize the model to achieve better test
+performance, especially on sparse datasets. The results
+0.60
+also imply the overfitting problem is less severe on dense
+datasets. 0.55
+• (5)-(7) Number of blocks: Not surprisingly, results are
+inferior with zero blocks, since the model would only 0.50
+depend on the last item. The variant with one block
+0.45
+performs reasonably well, though
+
+===== 第 63 块 =====
+inferior with zero blocks, since the model would only 0.50
+depend on the last item. The variant with one block
+0.45
+performs reasonably well, though using two blocks (the
+default model) still boosts performance especially on
+0.40 densedatasets,meaningthatthehierarchicalself-attention
+structureishelpfultolearnmorecomplexitemtransitions.
+0.35
+Using three blocks achieves similar performance to the 0 1000 2000 3000 4000 5000 6000 7000
+Wall Clock Time (s)
+default model.
+• (8)Multi-head:TheauthorsofTransformer[3]foundthat
+it is useful to use ‘multi-head’ attention, which applies
+attention in h subspaces (each a d/h-dimensional space).
+However, performance with two heads is consistently and
+01@GCDN
+SASRec (cut 200), 1.7s/epoch
+Caser (full), 31.98s/epoch
+Caser (cut 200), 19.1s/epoch
+GRU4Rec+ (ful
+
+===== 第 64 块 =====
+formance with two heads is consistently and
+01@GCDN
+SASRec (cut 200), 1.7s/epoch
+Caser (full), 31.98s/epoch
+Caser (cut 200), 19.1s/epoch
+GRU4Rec+ (full), 46.9s/epoch
+GRU4Rec+ (cut 200), 30.7s/epoch
+Figure 3: Training efficiency on ML-1M. SASRec is an order
+of magnitude faster than CNN/RNN-based recommendation
+methods in terms of training time per epoch and in total.
+
+0 1 2 3 4 5 6 7 8 91011121314
+Position
+petS
+emiT
+01234567890111213141
+0.4
+0.3
+0.2
+0.1
+0.0
+0 1 2 3 4 5 6 7 8 91011121314
+Position
+(a) Beauty, Layer 1
+petS
+emiT
+01234567890111213141
+0.032
+0.024
+0.016
+0.008
+0.000
+0 1 2 3 4 5 6 7 8 91011121314
+Position
+(b) ML-1M, Layer 1, w/o PE
+petS
+emiT
+01234567890111213141
+0.05
+0.04
+0.03
+0.02
+0.01
+0.00
+0 1 2 3 4 5 6 7 8 91011121314
+Position
+(c) ML-1M, Layer 1
+petS
+emiT
+01234567890111213141
+0.15
+
+===== 第 65 块 =====
+emiT
+01234567890111213141
+0.05
+0.04
+0.03
+0.02
+0.01
+0.00
+0 1 2 3 4 5 6 7 8 91011121314
+Position
+(c) ML-1M, Layer 1
+petS
+emiT
+01234567890111213141
+0.15
+0.12
+0.09
+0.06
+0.03
+0.00
+(d) ML-1M, Layer 2
+Figure 4: Visualizations of average attention weights on positions at different time steps. For comparison, the heatmap of a
+first-order Markov chain based model would be a diagonal matrix.
+Scalability: As with standard MF methods, SASRec scales This is the key factor that allows our model to adaptively
+linearly with the total number of users, items and actions. handle both sparse and dense datasets, whereas existing
+A potential scalability concern is the maximum length n, methods tend to focus on one end of the spectrum.
+however the computation can be effectively parallelized with • (b) vs. (c): T
+
+===== 第 66 块 =====
+the maximum length n, methods tend to focus on one end of the spectrum.
+however the computation can be effectively parallelized with • (b) vs. (c): This comparison shows the effect of using
+GPUs. Here we measure the training time and performance positional embeddings (PE). Without them attention
+of SASRec with different n, empirically study its scalability, weightsareessentiallyuniformlydistributedoverprevious
+and analyze whether it can handle sequential recommendation items, while the default model (c) is more sensitive in
+in most cases. Table V shows the performance and efficiency position as it is inclined to attend on recent items.
+of SASRec with various sequence lengths. Performance is • (c) vs. (d): Since our model is hierarchical, this shows
+better with larger n, up to around n = 5
+
+===== 第 67 块 =====
+SRec with various sequence lengths. Performance is • (c) vs. (d): Since our model is hierarchical, this shows
+better with larger n, up to around n = 500 at which point how attention varies across different blocks. Apparently,
+performance saturates (possibly because 99.8% of actions have attention in high layers tends to focus on more recent
+been covered). However, even with n = 600, the model can positions.Presumablythisisbecausethefirstself-attention
+be trained in 2,000 seconds, which is still faster than Caser blockalreadyconsidersallpreviousitems,andthesecond
+and GRU4Rec+. Hence, our model can easily scale to user block does not need to consider far away positions.
+sequences up to a few hundred actions, which is suitable for Overall, the visualizations show that the behavior of our
+typi
+
+===== 第 68 块 =====
+nsider far away positions.
+sequences up to a few hundred actions, which is suitable for Overall, the visualizations show that the behavior of our
+typical review and purchase datasets. We plan to investigate self-attention mechanism is adaptive, position-aware, and
+approaches (discussed in Section III-F) for handling very long hierarchical.
+sequences in the future. Attention Between Items: Showing attention weights
+between a few cherry-picked items might not be statisti-
+Table V: Scalability: performance and training time with cally meaningful. To perform a broader comparison, using
+different maximum length n on ML-1M. MovieLens-1M, where each movie has several categories, we
+randomly select two disjoint sets where each set contains 200
+n 10 50 100 200 300 400 500 600
+movies from 4 categori
+
+===== 第 69 块 =====
+movie has several categories, we
+randomly select two disjoint sets where each set contains 200
+n 10 50 100 200 300 400 500 600
+movies from 4 categories: Science Fiction (Sci-Fi), Romance,
+Time(s) 75 101 157 341 613 965 1406 1895
+Animation, and Horror. The first set is used for the query and
+NDCG@10 0.480 0.557 0.571 0.587 0.593 0.594 0.596 0.595
+thesecondsetasthekey.Figure5showsaheatmapofaverage
+attentionweightsbetweenthetwosets.Wecanseetheheatmap
+H. Visualizing Attention Weights is approximately a block diagonal matrix, meaning that the
+attention mechanism can identify similar items (e.g. items
+Recallthatattimestept,theself-attentionmechanisminour
+sharing a common category) and tends to assign larger weights
+modeladaptivelyassignsweightsonthefirsttitemsdepending
+between them (without bei
+
+===== 第 70 块 =====
+sminour
+sharing a common category) and tends to assign larger weights
+modeladaptivelyassignsweightsonthefirsttitemsdepending
+between them (without being aware of categories in advance).
+on their position embeddings and item embeddings. To answer
+RQ4, we examine all training sequences and seek to reveal V. CONCLUSION
+meaningful patterns by showing the average attention weights Inthiswork,weproposedanovelself-attentionbasedsequen-
+on positions as well as items. tial model SASRec for next item recommendation. SASRec
+Attention on Positions: Figure 4 shows four heatmaps of models the entire user sequence (without any recurrent or
+average attention weights on the last 15 positions at the last convolutional operations), and adaptively considers consumed
+15 time steps. Note that when we calculate
+
+===== 第 71 块 =====
+weights on the last 15 positions at the last convolutional operations), and adaptively considers consumed
+15 time steps. Note that when we calculate the average weight, items for prediction. Extensive empirical results on both sparse
+the denominator is the number of valid weights, so as to avoid and dense datasets show that our model outperforms state-
+the influence of padding items in short sequences. of-the-art baselines, and is an order of magnitude faster than
+We consider a few comparisons among the heatmaps: CNN/RNN based approaches. In the future, we plan to extend
+• (a) vs. (c): This comparison indicates that the model themodelbyincorporatingrichcontextinformation(e.g.dwell
+tends to attend on more recent items on the sparse dataset time, action types, locations, devices, etc.), and
+
+===== 第 72 块 =====
+poratingrichcontextinformation(e.g.dwell
+tends to attend on more recent items on the sparse dataset time, action types, locations, devices, etc.), and to investigate
+Beauty,andlessrecentitemsforthedensedatasetML-1M. approaches to handle very long sequences (e.g. clicks).
+
+2-iF-icS 2-ecnamoR 2-noitaminA 2-rorroH
+[20] R.He,C.Fang,Z.Wang,andJ.McAuley,“Vista:Avisually,socially,
+0.10
+and temporally-aware model for artistic recommendation,” in RecSys,
+Sci-Fi-1 2016.
+0.08 [21] R.HeandJ.McAuley,“Fusingsimilaritymodelswithmarkovchains
+forsparsesequentialrecommendation,”inICDM,2016.
+[22] J.TangandK.Wang,“Personalizedtop-nsequentialrecommendation
+Romance-1 0.06 viaconvolutionalsequenceembedding,”inWSDM,2018.
+[23] H. Jing and A. J. Smola, “Neural survival recommender,” in WSDM,
+2017.
+Animation-1 0.04
+
+===== 第 73 块 =====
+e-1 0.06 viaconvolutionalsequenceembedding,”inWSDM,2018.
+[23] H. Jing and A. J. Smola, “Neural survival recommender,” in WSDM,
+2017.
+Animation-1 0.04 [24] Q.Liu,S.Wu,D.Wang,Z.Li,andL.Wang,“Context-awaresequential
+recommendation,”inICDM,2016.
+[25] A.Beutel,P.Covington,S.Jain,C.Xu,J.Li,V.Gatto,andE.H.Chi,
+0.02 “Latentcross:Makinguseofcontextinrecurrentrecommendersystems,”
+Horror-1 inWSDM,2018.
+[26] B.HidasiandA.Karatzoglou,“Recurrentneuralnetworkswithtop-k
+0.00
+gainsforsession-basedrecommendations,”CoRR,vol.abs/1706.03847,
+2017.
+[27] K.Xu,J.Ba,R.Kiros,K.Cho,A.C.Courville,R.Salakhutdinov,R.S.
+Zemel, and Y. Bengio, “Show, attend and tell: Neural image caption
+generationwithvisualattention,”inICML,2015.
+Figure 5: Visualization of average attention between movies [28] D.Bahdanau,K.Cho,andY.Bengi
+
+===== 第 74 块 =====
+image caption
+generationwithvisualattention,”inICML,2015.
+Figure 5: Visualization of average attention between movies [28] D.Bahdanau,K.Cho,andY.Bengio,“Neuralmachinetranslationby
+jointlylearningtoalignandtranslate,”inICLR,2015.
+from four categories. This shows our model can uncover items’
+[29] J. Chen, H. Zhang, X. He, L. Nie, W. Liu, and T. Chua, “Attentive
+attributes, and assigns larger weights between similar items. collaborative filtering: Multimedia recommendation with item- and
+component-levelattention,”inSIGIR,2017.
+[30] J. Xiao, H. Ye, X. He, H. Zhang, F. Wu, and T. Chua, “Attentional
+factorizationmachines:Learningtheweightoffeatureinteractionsvia
+REFERENCES attentionnetworks,”inIJCAI,2017.
+[31] S.Wang,L.Hu,L.Cao,X.Huang,D.Lian,andW.Liu,“Attention-
+[1] S. Rendle, C. Freudenthaler,
+
+===== 第 75 块 =====
+nteractionsvia
+REFERENCES attentionnetworks,”inIJCAI,2017.
+[31] S.Wang,L.Hu,L.Cao,X.Huang,D.Lian,andW.Liu,“Attention-
+[1] S. Rendle, C. Freudenthaler, and L. Schmidt-Thieme, “Factorizing basedtransactionalcontextembeddingfornext-itemrecommendation,”
+personalizedmarkovchainsfornext-basketrecommendation,”inWWW, inAAAI,2018.
+2010. [32] Y. Wu, M. Schuster, Z. Chen, Q. V. Le, M. Norouzi, W. Macherey,
+[2] B.Hidasi,A.Karatzoglou,L.Baltrunas,andD.Tikk,“Session-based M. Krikun, Y. Cao, Q. Gao, K. Macherey et al., “Google’s neural
+recommendationswithrecurrentneuralnetworks,”inICLR,2016. machine translation system: Bridging the gap between human and
+machinetranslation,”arXivpreprintarXiv:1609.08144,2016.
+[3] A.Vaswani,N.Shazeer,N.Parmar,J.Uszkoreit,L.Jones,A.N.Gomez,
+L.Kaiser,andI.Polosukhin,“Attenti
+
+===== 第 76 块 =====
+hinetranslation,”arXivpreprintarXiv:1609.08144,2016.
+[3] A.Vaswani,N.Shazeer,N.Parmar,J.Uszkoreit,L.Jones,A.N.Gomez,
+L.Kaiser,andI.Polosukhin,“Attentionisallyouneed,”inNIPS,2017. [33] J.Zhou,Y.Cao,X.Wang,P.Li,andW.Xu,“Deeprecurrentmodels
+with fast-forward connections for neural machine translation,” TACL,
+[4] Y.Hu,Y.Koren,andC.Volinsky,“Collaborativefilteringforimplicit
+2016.
+feedbackdatasets,”inICDM,2008.
+[34] M.D.ZeilerandR.Fergus,“Visualizingandunderstandingconvolutional
+[5] S.Rendle,C.Freudenthaler,Z.Gantner,andL.Schmidt-Thieme,“BPR:
+networks,”inECCV,2014.
+bayesianpersonalizedrankingfromimplicitfeedback,”inUAI,2009.
+[35] K.He,X.Zhang,S.Ren,andJ.Sun,“Deepresiduallearningforimage
+[6] F.Ricci,L.Rokach,B.Shapira,andP.Kantor,Recommendersystems
+recognition,”inCVPR,2016.
+handbook. SpringerUS,
+
+===== 第 77 块 =====
+n,andJ.Sun,“Deepresiduallearningforimage
+[6] F.Ricci,L.Rokach,B.Shapira,andP.Kantor,Recommendersystems
+recognition,”inCVPR,2016.
+handbook. SpringerUS,2011.
+[36] L.J.Ba,R.Kiros,andG.E.Hinton,“Layernormalization,”CoRR,vol.
+[7] Y.KorenandR.Bell,“Advancesincollaborativefiltering,”inRecom-
+abs/1607.06450,2016.
+menderSystemsHandbook. Springer,2011.
+[37] S.IoffeandC.Szegedy,“Batchnormalization:Acceleratingdeepnetwork
+[8] S. Kabbur, X. Ning, and G. Karypis, “Fism: factored item similarity trainingbyreducinginternalcovariateshift,”inICML,2015.
+modelsfortop-nrecommendersystems,”inSIGKDD,2013.
+[38] N.Srivastava,G.E.Hinton,A.Krizhevsky,I.Sutskever,andR.Salakhut-
+[9] S. Zhang, L. Yao, and A. Sun, “Deep learning based recommender dinov, “Dropout: a simple way to prevent neural networks from
+system: A su
+
+===== 第 78 块 =====
+alakhut-
+[9] S. Zhang, L. Yao, and A. Sun, “Deep learning based recommender dinov, “Dropout: a simple way to prevent neural networks from
+system: A survey and new perspectives,” arXiv, vol. abs/1707.07435, overfitting,”JMLR,2014.
+2017. [39] D.Warde-Farley,I.J.Goodfellow,A.C.Courville,andY.Bengio,“An
+[10] S.Wang,Y.Wang,J.Tang,K.Shu,S.Ranganath,andH.Liu,“What empiricalanalysisofdropoutinpiecewiselinearnetworks,”CoRR,vol.
+your images reveal: Exploiting visual contents for point-of-interest abs/1312.6197,2013.
+recommendation,”inWWW,2017. [40] Y.Koren,R.Bell,andC.Volinsky,“Matrixfactorizationtechniquesfor
+[11] W.Kang,C.Fang,Z.Wang,andJ.McAuley,“Visually-awarefashion recommendersystems,”Computer,2009.
+recommendationanddesignwithgenerativeimagemodels,”inICDM, [41] D.P.KingmaandJ.Ba,“Adam:Amethodf
+
+===== 第 79 块 =====
+sually-awarefashion recommendersystems,”Computer,2009.
+recommendationanddesignwithgenerativeimagemodels,”inICDM, [41] D.P.KingmaandJ.Ba,“Adam:Amethodforstochasticoptimization,”
+2017. inICLR,2015.
+[12] H. Wang, N. Wang, and D. Yeung, “Collaborative deep learning for [42] D. Povey, H. Hadian, P. Ghahremani, K. Li, and S. Khudanpur, “A
+recommendersystems,”inSIGKDD,2015. time-restrictedself-attentionlayerforasr,”inICASSP,2018.
+[13] D.H.Kim,C.Park,J.Oh,S.Lee,andH.Yu,“Convolutionalmatrix [43] P. Wang, J. Guo, Y. Lan, J. Xu, S. Wan, and X. Cheng, “Learning
+factorizationfordocumentcontext-awarerecommendation,”inRecSys, hierarchicalrepresentationmodelfornextbasketrecommendation,”in
+2016. SIGIR,2015.
+[14] X. He, L. Liao, H. Zhang, L. Nie, X. Hu, and T. Chua, “Neural [44] S.Bai,J.Z.Kolter,andV.Koltun
+
+===== 第 80 块 =====
+fornextbasketrecommendation,”in
+2016. SIGIR,2015.
+[14] X. He, L. Liao, H. Zhang, L. Nie, X. Hu, and T. Chua, “Neural [44] S.Bai,J.Z.Kolter,andV.Koltun,“Anempiricalevaluationofgeneric
+collaborativefiltering,”inWWW,2017. convolutional and recurrent networks for sequence modeling,” CoRR,
+[15] S.Sedhain,A.K.Menon,S.Sanner,andL.Xie,“Autorec:Autoencoders vol.abs/1803.01271,2018.
+meetcollaborativefiltering,”inWWW,2015. [45] S.Hochreiter,Y.Bengio,P.Frasconi,J.Schmidhuberetal.,“Gradient
+[16] Y.Koren,“Collaborativefilteringwithtemporaldynamics,”Communica- flowinrecurrentnets:thedifficultyoflearninglong-termdependencies,”
+tionsoftheACM,2010. 2001.
+[17] C. Wu, A. Ahmed, A. Beutel, A. J. Smola, and H. Jing, “Recurrent [46] J.J.McAuley,C.Targett,Q.Shi,andA.vandenHengel,“Image-based
+recommendernetworks,”
+
+===== 第 81 块 =====
+C. Wu, A. Ahmed, A. Beutel, A. J. Smola, and H. Jing, “Recurrent [46] J.J.McAuley,C.Targett,Q.Shi,andA.vandenHengel,“Image-based
+recommendernetworks,”inWSDM,2017. recommendationsonstylesandsubstitutes,”inSIGIR,2015.
+[18] L. Xiong, X. Chen, T.-K. Huang, J. Schneider, and J. G. Carbonell, [47] S.Feng,X.Li,Y.Zeng,G.Cong,Y.M.Chee,andQ.Yuan,“Personalized
+“Temporal collaborative filtering with bayesian probabilistic tensor rankingmetricembeddingfornextnewpoirecommendation,”inIJCAI,
+factorization,”inSDM,2010. 2015.
+[19] R.He,W.Kang,andJ.McAuley,“Translation-basedrecommendation,” [48] Y.Koren,“Factorizationmeetstheneighborhood:amultifacetedcollab-
+inRecSys,2017. orativefilteringmodel,”inSIGKDD,2008.
+
