@@ -20,7 +20,7 @@ from utils.pdf_parser import extract_text_from_pdf
 from utils.text_splitter import split_text_with_overlap
 from services.rag_service import rag_answer
 from utils.query_rewriter import rewrite_query
-
+from services.agent_service import PaperAgent
 # 创建路由实例
 # prefix: 给该模块所有接口统一加前缀，不用每个都写 /papers
 # tags:  Swagger 文档里的分组名称
@@ -197,3 +197,29 @@ def paper_qa(
         logger.error(f"问答接口异常: {str(e)}")
         return error_response(message=f"问答失败: {str(e)}", code=500)
 
+
+
+# Agent 智能问答
+@router.get("/{paper_id}/agent-qa", summary="论文智能Agent问答（ReAct+反思）")
+def paper_agent_qa(
+    paper_id: int,
+    query: str,
+    enable_reflection: bool = True,
+    conn = Depends(get_db)
+):
+    """
+    智能体问答接口
+    - enable_reflection: 是否开启自我反思校验，默认开启
+    """
+    # 校验论文是否存在
+    paper = get_paper_by_id(conn, paper_id)
+    if not paper:
+        return error_response(code=404, message="论文不存在")
+
+    try:
+        agent = PaperAgent(paper_id)
+        result = agent.run(query, enable_reflection=enable_reflection)
+        return success_response(data=result, message="Agent问答完成")
+    except Exception as e:
+        logger.error(f"Agent接口异常: {str(e)}")
+        return error_response(message=f"智能助手失败: {str(e)}", code=500)
