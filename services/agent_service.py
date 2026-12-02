@@ -1,4 +1,8 @@
-import re
+from typing import TypedDict, Annotated
+from langgraph.graph import StateGraph, START, END
+from langgraph.graph.message import add_messages
+from langchain_core.messages import AIMessage, SystemMessage
+
 from config.logger import logger
 from utils.exceptions import PaperManagerError
 from services.vector_store import PaperVectorStore
@@ -6,10 +10,34 @@ from services.rag_service import rag_answer
 from llm.client import chat_with_llm
 
 
+# ===================== 1. 全局状态定义 =====================
+class PaperAgentState(TypedDict):
+    """LangGraph 全局状态，所有节点共享，自动合并更新"""
+    messages: Annotated[list, add_messages]  # 对话历史，自动追加
+    paper_id: int
+    query: str
+
+    # ReAct 循环控制
+    step_count: int          # 当前思考步数
+    max_steps: int           # 最大步数，防止死循环
+    tool_name: str           # 待调用工具名
+    tool_input: str          # 工具输入参数
+    tool_result: str         # 工具执行结果
+
+    # 答案与反思
+    draft_answer: str        # 初步生成答案
+    reflect_pass: bool       # 反思是否通过
+    reflect_times: int       # 已反思次数
+    max_reflect: int         # 最大反思次数
+    final_answer: str        # 最终答案
+
+
+# ===================== 2. LangGraph 智能体主类 =====================
 class PaperAgent:
     """
-    论文智能体：ReAct 范式 + 终局 Reflection 反思
-    核心能力：自主判断是否调用检索/问答工具，自我校验答案忠实度
+    论文智能体（LangGraph 实现）
+    能力：ReAct 自主工具调用 + Reflection 终局反思校验
+    对外接口与原版本完全兼容
     """
 
     def __init__(self, paper_id: int):
@@ -17,13 +45,15 @@ class PaperAgent:
         self.vector_store = PaperVectorStore(paper_id)
         self.tools = self._register_tools()
 
-        # 超参数配置
-        self.max_react_steps = 4  # ReAct最大思考步数，防止死循环
-        self.max_reflect_times = 1  # 最多反思1次，平衡效果与成本
+        # 超参数
+        self.max_react_steps = 4
+        self.max_reflect_times = 1
 
-    # ===================== 工具注册（对应ReAct的Action能力） =====================
+        # 构建并编译图
+        self.app = self._build_graph()
+
+    # ===================== 工具注册 =====================
     def _register_tools(self) -> dict:
-        """注册Agent可用的工具，全部复用项目现有能力"""
         return {
             "paper_search": {
                 "func": self._tool_paper_search,
@@ -38,12 +68,11 @@ class PaperAgent:
         }
 
     def _tool_paper_search(self, query: str) -> str:
-        """工具1：混合检索原文片段，复用现有混合检索能力"""
+        """工具1：混合检索原文片段"""
         try:
             results = self.vector_store.hybrid_search(query, top_k=3)
             if not results:
                 return "检索结果：未找到相关内容。"
-            # 格式化为大模型易读的文本
             parts = []
             for i, item in enumerate(results, 1):
                 parts.append(f"[{i}] 相似度{item['similarity']}\n{item['chunk']}")
@@ -52,37 +81,39 @@ class PaperAgent:
             return f"检索工具执行失败：{str(e)}"
 
     def _tool_paper_qa(self, question: str) -> str:
-        """工具2：结构化RAG问答，复用现有RAG能力"""
+        """工具2：结构化RAG问答"""
         try:
             result = rag_answer(self.paper_id, question, use_hybrid=True, use_rewrite=True)
+            points_str = "\n".join([f"- {p}" for p in result["points"]])
             return f"""问答结果：
 核心结论：{result['summary']}
 分点说明：
-{chr(10).join(['- '+p for p in result['points']])}
+{points_str}
 """
         except Exception as e:
             return f"问答工具执行失败：{str(e)}"
 
-    # ===================== ReAct 核心组件 =====================
-    @property
-    def _react_system_prompt(self) -> str:
-        """ReAct系统提示词：规定身份、工具、输出格式"""
+    # ===================== 节点1：ReAct 思考决策 =====================
+    def _thought_node(self, state: PaperAgentState) -> dict:
+        """思考节点：分析问题，决定调用工具还是直接回答"""
+        step_count = state.get("step_count", 0) + 1
+        logger.info(f"Agent第{step_count}步思考中，论文ID:{self.paper_id}")
+
         # 拼接工具描述
         tool_desc_list = []
         for name, info in self.tools.items():
             tool_desc_list.append(f"- 工具名：{name}\n  功能说明：{info['desc']}")
         tool_desc = "\n".join(tool_desc_list)
 
-        return f"""你是专业的论文科研助手，只能基于当前论文内容回答问题，禁止编造论文中不存在的信息。
+        system_prompt = f"""你是专业的论文科研助手，只能基于当前论文内容回答问题，禁止编造论文中不存在的信息。
 
-你可以使用以下工具辅助回答：
+可用工具：
 {tool_desc}
 
 执行规则：
-1. 按照「思考 → 行动 → 观测 → 再思考」的循环处理问题
-2. 信息不足时主动调用工具，不要凭常识回答
-3. 每次只能调用一个工具
-4. 信息足够时直接给出最终答案
+1. 信息不足时主动调用工具，不要凭常识回答
+2. 每次只能调用一个工具
+3. 信息足够时直接给出最终答案
 
 输出格式必须严格遵守：
 - 思考：Thought: 你的分析与判断
@@ -92,78 +123,104 @@ Action Input: 工具输入参数
 - 最终答案：
 Final Answer: 完整的回答内容
 
-注意：不要输出多余内容，严格按格式输出。
+注意：严格按格式输出，不要多余内容。
 """
 
-    def _parse_action(self, llm_output: str) -> tuple[str, str, bool]:
-        """
-        解析模型输出，判断是调用工具还是给出最终答案
-        返回：(工具名, 参数, 是否为最终答案)
-        """
-        # 匹配最终答案
-        final_match = re.search(r"Final Answer:\s*(.+)", llm_output, re.DOTALL)
-        if final_match:
-            return "", final_match.group(1).strip(), True
+        # 调用大模型思考
+        history_text = "\n".join([m.content for m in state["messages"]])
+        full_prompt = f"用户问题：{state['query']}\n\n历史上下文：\n{history_text}"
+        llm_output = chat_with_llm(full_prompt, system_prompt=system_prompt)
 
-        # 匹配工具调用
+        # 解析输出
+        import re
+        final_match = re.search(r"Final Answer:\s*(.+)", llm_output, re.DOTALL)
         action_match = re.search(r"Action:\s*(\w+)", llm_output)
         input_match = re.search(r"Action Input:\s*(.+)", llm_output)
-        if action_match and input_match:
-            return action_match.group(1).strip(), input_match.group(1).strip(), False
 
-        # 解析失败
-        return "", "无法解析输出格式，请按规定格式输出", False
+        if final_match:
+            # 决定直接给出答案
+            return {
+                "step_count": step_count,
+                "draft_answer": final_match.group(1).strip(),
+                "tool_name": "",
+                "tool_input": "",
+                "messages": [AIMessage(content=llm_output)]
+            }
+        elif action_match and input_match:
+            # 决定调用工具
+            return {
+                "step_count": step_count,
+                "tool_name": action_match.group(1).strip(),
+                "tool_input": input_match.group(1).strip(),
+                "messages": [AIMessage(content=llm_output)]
+            }
+        else:
+            # 解析失败，让模型重试
+            return {
+                "step_count": step_count,
+                "tool_name": "",
+                "tool_input": "",
+                "tool_result": "输出格式错误，请严格按 Thought/Action/Final Answer 格式输出",
+                "messages": [AIMessage(content=llm_output)]
+            }
 
-    def _run_react_loop(self, query: str) -> str:
-        """
-        ReAct主循环：思考 → 调用工具 → 观测 → 再思考
-        返回初步生成的答案
-        """
-        history = f"用户问题：{query}\n\n"
-        step = 0
+    # ===================== 节点2：工具执行 =====================
+    def _tool_node(self, state: PaperAgentState) -> dict:
+        """执行节点：调用指定工具，返回观测结果"""
+        tool_name = state.get("tool_name", "")
+        tool_input = state.get("tool_input", "")
 
-        while step < self.max_react_steps:
-            step += 1
-            logger.info(f"Agent第{step}步思考中，论文ID:{self.paper_id}")
+        if tool_name not in self.tools:
+            observation = f"错误：不存在工具「{tool_name}」，可用工具：{list(self.tools.keys())}"
+            logger.warning(observation)
+        else:
+            logger.info(f"Agent调用工具：{tool_name}，参数：{tool_input}")
+            observation = self.tools[tool_name]["func"](tool_input)
 
-            # 1. 大模型思考决策
-            llm_output = chat_with_llm(history, system_prompt=self._react_system_prompt)
-            history += llm_output + "\n"
+        return {
+            "tool_result": observation,
+            "messages": [AIMessage(content=f"Observation: {observation}")]
+        }
 
-            # 2. 解析输出
-            action_name, action_input, is_final = self._parse_action(llm_output)
+    # ===================== 条件路由：判断继续循环还是生成答案 =====================
+    def _route_after_thought(self, state: PaperAgentState) -> str:
+        """思考后的条件分支：调用工具 / 生成答案 / 超限强制结束"""
+        if state.get("draft_answer"):
+            # 已有初步答案，进入生成/反思阶段
+            return "generate"
+        if state["step_count"] >= state["max_steps"]:
+            # 达到最大步数，强制结束
+            logger.warning("Agent达到最大思考步数，强制结束")
+            return "force_end"
+        if state.get("tool_name") and state["tool_name"] in self.tools:
+            # 有合法工具，去执行
+            return "tool"
+        else:
+            # 格式错误，回到思考节点重试
+            return "thought"
 
-            # 3. 给出最终答案，结束循环
-            if is_final:
-                logger.info(f"Agent ReAct循环结束，共{step}步")
-                return action_input
+    # ===================== 节点3：生成最终答案 =====================
+    def _generate_node(self, state: PaperAgentState) -> dict:
+        """答案生成节点：整理输出最终答案"""
+        answer = state.get("draft_answer", "未能生成有效答案。")
+        return {
+            "final_answer": answer,
+            "reflect_times": state.get("reflect_times", 0)
+        }
 
-            # 4. 校验工具是否存在
-            if action_name not in self.tools:
-                observation = f"错误：不存在工具「{action_name}」，可用工具：{list(self.tools.keys())}"
-                logger.warning(observation)
-                history += f"Observation: {observation}\n\n"
-                continue
+    # ===================== 节点4：Reflection 反思校验 =====================
+    def _reflection_node(self, state: PaperAgentState) -> dict:
+        """反思节点：校验答案质量"""
+        reflect_times = state.get("reflect_times", 0) + 1
+        draft = state["final_answer"]
+        query = state["query"]
 
-            # 5. 执行工具，获取观测结果
-            logger.info(f"Agent调用工具：{action_name}，参数：{action_input}")
-            observation = self.tools[action_name]["func"](action_input)
-            history += f"Observation: {observation}\n\n"
+        logger.info(f"Agent第{reflect_times}次反思校验")
 
-        # 超出最大步数
-        logger.warning("Agent达到最大思考步数，强制结束")
-        return "思考步数超限，未能完成回答，请换一种问法重试。"
-
-    # ===================== Reflection 反思模块 =====================
-    def _run_reflection(self, query: str, draft_answer: str) -> tuple[bool, str]:
-        """
-        终局反思：校验答案质量，返回(是否合格, 修改建议)
-        校验维度：忠实度（是否有原文依据）、完整性（是否回答全部问题）、准确性
-        """
         reflect_prompt = f"""请作为答案质检员，校验下面的论文问答是否合格。
 
 用户问题：{query}
-初步答案：{draft_answer}
+初步答案：{draft}
 
 校验规则：
 1. 忠实度：所有结论必须基于论文内容，不能有编造的信息
@@ -177,44 +234,120 @@ Final Answer: 完整的回答内容
 """
         try:
             result = chat_with_llm(reflect_prompt, system_prompt="你是严谨的答案质检员，只输出校验结果。")
-            # 解析是否合格
             is_pass = "合格" in result and "不合格" not in result
-            return is_pass, result
+
+            return {
+                "reflect_pass": is_pass,
+                "reflect_times": reflect_times,
+                "reflection_detail": result
+            }
         except Exception as e:
             logger.warning(f"反思校验失败：{str(e)}")
-            return True, ""  # 反思失败兜底：直接通过，不影响主流程
+            return {
+                "reflect_pass": True,
+                "reflect_times": reflect_times,
+                "reflection_detail": f"反思失败，直接通过：{str(e)}"
+            }
 
-    # ===================== 对外主入口 =====================
+    # ===================== 条件路由：反思后是否回流重写 =====================
+    def _route_after_reflect(self, state: PaperAgentState) -> str:
+        """反思后的条件分支：通过 / 回流重写 / 达到反思上限强制通过"""
+        if state.get("reflect_pass", False):
+            return "pass"
+        if state["reflect_times"] >= state["max_reflect"]:
+            logger.warning("达到最大反思次数，强制输出")
+            return "pass"
+        # 不合格且还有次数，回流到思考节点补充信息
+        return "rewrite"
+
+    # ===================== 强制兜底节点 =====================
+    def _force_end_node(self, state: PaperAgentState) -> dict:
+        return {
+            "final_answer": "思考步数超限，未能完成回答，请换一种问法重试。",
+            "reflect_pass": True
+        }
+
+    # ===================== 构建 LangGraph 图 =====================
+    def _build_graph(self):
+        workflow = StateGraph(PaperAgentState)
+
+        # 注册所有节点
+        workflow.add_node("thought", self._thought_node)
+        workflow.add_node("tool", self._tool_node)
+        workflow.add_node("generate", self._generate_node)
+        workflow.add_node("reflection", self._reflection_node)
+        workflow.add_node("force_end", self._force_end_node)
+
+        # 入口：先进入思考节点
+        workflow.add_edge(START, "thought")
+
+        # 思考后条件分支
+        workflow.add_conditional_edges(
+            "thought",
+            self._route_after_thought,
+            {
+                "tool": "tool",
+                "generate": "generate",
+                "force_end": "force_end",
+                "thought": "thought"  # 格式错误自循环重试
+            }
+        )
+
+        # 工具执行完，回到思考节点（ReAct循环）
+        workflow.add_edge("tool", "thought")
+
+        # 生成答案后进入反思
+        workflow.add_edge("generate", "reflection")
+
+        # 反思后条件分支
+        workflow.add_conditional_edges(
+            "reflection",
+            self._route_after_reflect,
+            {
+                "pass": END,
+                "rewrite": "thought"  # 不合格回流思考节点重写
+            }
+        )
+
+        # 强制结束直接输出
+        workflow.add_edge("force_end", END)
+
+        # 编译
+        return workflow.compile()
+
+    # ===================== 对外主入口（完全兼容原有接口） =====================
     def run(self, query: str, enable_reflection: bool = True) -> dict:
         """
-        执行完整Agent流程：ReAct循环 + 可选Reflection反思
+        执行完整Agent流程
         :param enable_reflection: 是否开启自我反思校验
         """
         try:
-            # 1. ReAct循环生成初步答案
-            draft_answer = self._run_react_loop(query)
+            initial_state = {
+                "paper_id": self.paper_id,
+                "query": query,
+                "messages": [],
+                "step_count": 0,
+                "max_steps": self.max_react_steps,
+                "reflect_times": 0,
+                "max_reflect": self.max_reflect_times if enable_reflection else 0,
+                "reflect_pass": False
+            }
 
-            # 2. Reflection反思校验（可选）
+            result = self.app.invoke(initial_state)
+
             reflect_info = None
-            final_answer = draft_answer
             if enable_reflection:
-                is_pass, reflect_detail = self._run_reflection(query, draft_answer)
                 reflect_info = {
                     "enabled": True,
-                    "is_pass": is_pass,
-                    "detail": reflect_detail
+                    "is_pass": result.get("reflect_pass", True),
+                    "detail": result.get("reflection_detail", "")
                 }
-                # 不合格则补充信息后重新生成（简化版：追加建议后再跑一轮）
-                if not is_pass and self.max_reflect_times > 0:
-                    logger.info("反思校验不通过，重新生成答案")
-                    re_query = f"{query}\n\n请参考以下建议修正答案：{reflect_detail}"
-                    final_answer = self._run_react_loop(re_query)
 
             logger.info(f"Agent问答完成，论文ID:{self.paper_id}")
             return {
                 "paper_id": self.paper_id,
                 "query": query,
-                "final_answer": final_answer,
+                "final_answer": result.get("final_answer", ""),
                 "reflection": reflect_info
             }
 
