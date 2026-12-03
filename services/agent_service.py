@@ -31,6 +31,10 @@ class PaperAgentState(TypedDict):
     reflect_times: int       # 已反思次数
     max_reflect: int         # 最大反思次数
     final_answer: str        # 最终答案
+    reflection_detail: str   # 质检员原始输出
+
+    # 观测信息（用于评测与调试）
+    tool_calls_log: list     # 记录每次工具调用：[{"tool": 工具名, "input": 参数}]
 
 
 # ===================== 2. LangGraph 智能体主类 =====================
@@ -48,7 +52,7 @@ class PaperAgent:
 
         # 超参数
         self.max_react_steps = 4
-        self.max_reflect_times = 1
+        self.max_reflect_times = 2
 
         # 构建并编译图
         self.app = self._build_graph()
@@ -149,10 +153,16 @@ Final Answer: 完整的回答内容
             }
         elif action_match and input_match:
             # 决定调用工具
+            tool_name = action_match.group(1).strip()
+            tool_input = input_match.group(1).strip()
+            # 追加调用记录，供评测统计工具调用次数
+            calls_log = list(state.get("tool_calls_log", []))
+            calls_log.append({"tool": tool_name, "input": tool_input})
             return {
                 "step_count": step_count,
-                "tool_name": action_match.group(1).strip(),
-                "tool_input": input_match.group(1).strip(),
+                "tool_name": tool_name,
+                "tool_input": tool_input,
+                "tool_calls_log": calls_log,
                 "messages": [AIMessage(content=llm_output)]
             }
         else:
@@ -261,6 +271,13 @@ Final Answer: 完整的回答内容
         # 不合格且还有次数，回流到思考节点补充信息
         return "rewrite"
 
+    # ===================== 条件路由：生成答案后是否进入反思 =====================
+    def _route_after_generate(self, state: PaperAgentState) -> str:
+        """关闭反思时直接结束，避免白跑一次质检LLM调用"""
+        if state.get("max_reflect", 0) <= 0:
+            return "end"
+        return "reflect"
+
     # ===================== 强制兜底节点 =====================
     def _force_end_node(self, state: PaperAgentState) -> dict:
         return {
@@ -297,8 +314,15 @@ Final Answer: 完整的回答内容
         # 工具执行完，回到思考节点（ReAct循环）
         workflow.add_edge("tool", "thought")
 
-        # 生成答案后进入反思
-        workflow.add_edge("generate", "reflection")
+        # 生成答案后：开启反思则进反思节点，关闭则直接结束（省掉一次无用的LLM调用）
+        workflow.add_conditional_edges(
+            "generate",
+            self._route_after_generate,
+            {
+                "reflect": "reflection",
+                "end": END
+            }
+        )
 
         # 反思后条件分支
         workflow.add_conditional_edges(
@@ -337,7 +361,8 @@ Final Answer: 完整的回答内容
                 "tool_name": "",
                 "tool_input": "",
                 "tool_result": "",
-                "reflection_detail": ""
+                "reflection_detail": "",
+                "tool_calls_log": []
             }
             # ========== 会话配置：paper_id + session_id 共同决定会话，避免跨论文串味 ==========
             thread_id = f"{self.paper_id}:{session_id}"
@@ -360,7 +385,14 @@ Final Answer: 完整的回答内容
                 "reflection": reflect_info,
                 "session_id": session_id,
                 "thread_id": thread_id,                                  # 看真实会话键
-                "history_messages": len(result.get("messages", []))  # 看累积历史条数
+                "history_messages": len(result.get("messages", [])),  # 看累积历史条数
+                # 观测信息：供评测脚本统计步数与工具调用
+                "trace": {
+                    "step_count": result.get("step_count", 0),
+                    "tool_calls": result.get("tool_calls_log", []),
+                    "reflect_times": result.get("reflect_times", 0),
+                    "reflect_pass": result.get("reflect_pass", None)
+                }
             }
 
         except Exception as e:

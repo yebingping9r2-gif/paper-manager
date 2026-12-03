@@ -1,0 +1,843 @@
+{
+  "paper_id": 15,
+  "query_count": 25,
+  "with_reflection": {
+    "paper_id": 15,
+    "query_count": 25,
+    "enable_reflection": true,
+    "metrics": {
+      "task_completion_rate": 1.0,
+      "avg_step_count": 2.24,
+      "retrieval_tool_rate": 0.92,
+      "avg_tool_calls": 1.04,
+      "avg_cost_seconds": 5.9,
+      "reflection_trigger_rate": 1.0,
+      "reflection_pass_rate": 0.88
+    },
+    "no_tool_queries": [
+      "SASRec的全称是什么",
+      "实验采用了哪两个Top-N评价指标"
+    ],
+    "details": [
+      {
+        "index": 1,
+        "query": "SASRec的全称是什么",
+        "session_id": "withreflect_1",
+        "answer_valid": true,
+        "step_count": 1,
+        "tool_call_count": 0,
+        "tool_names": [],
+        "used_retrieval": false,
+        "reflect_times": 1,
+        "reflect_pass": true,
+        "cost_seconds": 1.83,
+        "answer_preview": "抱歉，当前论文内容中未提及“SASRec”的全称信息，无法给出准确回答。"
+      },
+      {
+        "index": 2,
+        "query": "SASRec的核心基础模块是什么",
+        "session_id": "withreflect_2",
+        "answer_valid": true,
+        "step_count": 3,
+        "tool_call_count": 2,
+        "tool_names": [
+          "paper_search",
+          "paper_qa"
+        ],
+        "used_retrieval": true,
+        "reflect_times": 1,
+        "reflect_pass": true,
+        "cost_seconds": 30.3,
+        "answer_preview": "根据论文内容，SASRec（Self-Attention based Sequential model）的核心基础模块主要包括以下几个部分：\n\n1. **嵌入层"
+      },
+      {
+        "index": 3,
+        "query": "SASRec训练使用的损失函数是什么",
+        "session_id": "withreflect_3",
+        "answer_valid": true,
+        "step_count": 2,
+        "tool_call_count": 1,
+        "tool_names": [
+          "paper_search"
+        ],
+        "used_retrieval": true,
+        "reflect_times": 1,
+        "reflect_pass": true,
+        "cost_seconds": 3.33,
+        "answer_preview": "根据论文内容，SASRec 训练使用的损失函数是**二元交叉熵损失（binary cross entropy loss）**。\n\n论文中明确写道：“we ado"
+      },
+      {
+        "index": 4,
+        "query": "BPR的全称是什么，属于哪类推荐方法",
+        "session_id": "withreflect_4",
+        "answer_valid": true,
+        "step_count": 3,
+        "tool_call_count": 1,
+        "tool_names": [
+          "paper_search"
+        ],
+        "used_retrieval": true,
+        "reflect_times": 2,
+        "reflect_pass": false,
+        "cost_seconds": 7.04,
+        "answer_preview": "BPR的全称是 **Bayesian Personalized Ranking**（贝叶斯个性化排序）。它属于**基于隐式反馈学习个性化排序的经典方法**（cl"
+      },
+      {
+        "index": 5,
+        "query": "SASRec使用了什么优化器进行训练",
+        "session_id": "withreflect_5",
+        "answer_valid": true,
+        "step_count": 2,
+        "tool_call_count": 1,
+        "tool_names": [
+          "paper_search"
+        ],
+        "used_retrieval": true,
+        "reflect_times": 1,
+        "reflect_pass": true,
+        "cost_seconds": 3.26,
+        "answer_preview": "SASRec 使用的优化器是 **Adam 优化器**（Adam optimizer）。\n\n论文中明确说明：\n- “The optimizer is the A"
+      },
+      {
+        "index": 6,
+        "query": "残差连接在SASRec里起到什么作用",
+        "session_id": "withreflect_6",
+        "answer_valid": true,
+        "step_count": 2,
+        "tool_call_count": 1,
+        "tool_names": [
+          "paper_search"
+        ],
+        "used_retrieval": true,
+        "reflect_times": 1,
+        "reflect_pass": true,
+        "cost_seconds": 4.29,
+        "answer_preview": "在SASRec中，残差连接（Residual Connections）的作用主要体现在以下几个方面：\n\n1. **传播低层特征到高层**：残差网络的核心思想是通"
+      },
+      {
+        "index": 7,
+        "query": "SASRec为什么需要加入位置编码",
+        "session_id": "withreflect_7",
+        "answer_valid": true,
+        "step_count": 2,
+        "tool_call_count": 1,
+        "tool_names": [
+          "paper_search"
+        ],
+        "used_retrieval": true,
+        "reflect_times": 1,
+        "reflect_pass": true,
+        "cost_seconds": 5.24,
+        "answer_preview": "根据论文内容，SASRec 需要加入位置编码，原因如下：\n\n1. **自注意力机制本身不感知顺序**：SASRec 完全基于自注意力块构建，而自注意力对输入序列"
+      },
+      {
+        "index": 8,
+        "query": "SASRec和FPMC模型有什么关系",
+        "session_id": "withreflect_8",
+        "answer_valid": true,
+        "step_count": 2,
+        "tool_call_count": 1,
+        "tool_names": [
+          "paper_search"
+        ],
+        "used_retrieval": true,
+        "reflect_times": 1,
+        "reflect_pass": true,
+        "cost_seconds": 5.33,
+        "answer_preview": "根据论文内容，SASRec与FPMC（Factorized Personalized Markov Chains）存在密切关系，具体如下：\n\n1. **FPMC"
+      },
+      {
+        "index": 9,
+        "query": "论文实验用到了哪些公开数据集",
+        "session_id": "withreflect_9",
+        "answer_valid": true,
+        "step_count": 2,
+        "tool_call_count": 1,
+        "tool_names": [
+          "paper_qa"
+        ],
+        "used_retrieval": true,
+        "reflect_times": 1,
+        "reflect_pass": true,
+        "cost_seconds": 5.74,
+        "answer_preview": "根据检索到的论文内容，实验中明确提及的公开数据集为 **MovieLens-1m**（其最大序列长度 n 设为 200）。此外论文还使用了另外三个数据集（最大序"
+      },
+      {
+        "index": 10,
+        "query": "实验采用了哪两个Top-N评价指标",
+        "session_id": "withreflect_10",
+        "answer_valid": true,
+        "step_count": 2,
+        "tool_call_count": 0,
+        "tool_names": [],
+        "used_retrieval": false,
+        "reflect_times": 2,
+        "reflect_pass": false,
+        "cost_seconds": 3.87,
+        "answer_preview": "请稍等，我需要先检索论文中关于Top-N评价指标的具体内容。"
+      },
+      {
+        "index": 11,
+        "query": "消融实验中去掉残差连接会对性能产生什么影响",
+        "session_id": "withreflect_11",
+        "answer_valid": true,
+        "step_count": 2,
+        "tool_call_count": 1,
+        "tool_names": [
+          "paper_search"
+        ],
+        "used_retrieval": true,
+        "reflect_times": 1,
+        "reflect_pass": true,
+        "cost_seconds": 4.33,
+        "answer_preview": "根据论文中的消融实验结论，去掉残差连接（Remove RC）会导致模型性能显著变差（performance is significantly worse）。\n\n"
+      },
+      {
+        "index": 12,
+        "query": "SASRec默认配置有多少个自注意力块",
+        "session_id": "withreflect_12",
+        "answer_valid": true,
+        "step_count": 2,
+        "tool_call_count": 1,
+        "tool_names": [
+          "paper_search"
+        ],
+        "used_retrieval": true,
+        "reflect_times": 1,
+        "reflect_pass": true,
+        "cost_seconds": 3.28,
+        "answer_preview": "SASRec 默认配置使用 **2 个自注意力块（self-attention blocks）**。论文在消融实验部分明确指出“using two blocks"
+      },
+      {
+        "index": 13,
+        "query": "GRU4Rec属于什么类型的序列推荐模型",
+        "session_id": "withreflect_13",
+        "answer_valid": true,
+        "step_count": 2,
+        "tool_call_count": 1,
+        "tool_names": [
+          "paper_search"
+        ],
+        "used_retrieval": true,
+        "reflect_times": 1,
+        "reflect_pass": true,
+        "cost_seconds": 3.11,
+        "answer_preview": "根据论文原文，GRU4Rec 属于**基于会话的序列推荐模型（session-based recommendation）**，其核心是**使用 RNN（循环神经"
+      },
+      {
+        "index": 14,
+        "query": "SASRec在训练速度上相比Caser、GRU4Rec+有什么优势",
+        "session_id": "withreflect_14",
+        "answer_valid": true,
+        "step_count": 2,
+        "tool_call_count": 1,
+        "tool_names": [
+          "paper_search"
+        ],
+        "used_retrieval": true,
+        "reflect_times": 1,
+        "reflect_pass": true,
+        "cost_seconds": 4.97,
+        "answer_preview": "根据论文中的实验数据（ML-1M 数据集，Figure 3），SASRec 在训练速度上明显优于 Caser 和 GRU4Rec+，具体如下：\n\n1. **每 "
+      },
+      {
+        "index": 15,
+        "query": "Caser是基于什么结构的序列推荐模型",
+        "session_id": "withreflect_15",
+        "answer_valid": true,
+        "step_count": 2,
+        "tool_call_count": 1,
+        "tool_names": [
+          "paper_search"
+        ],
+        "used_retrieval": true,
+        "reflect_times": 1,
+        "reflect_pass": true,
+        "cost_seconds": 3.5,
+        "answer_preview": "根据论文内容，Caser（Convolutional Sequence Embedding Recommendation Model）是一种基于**卷积神经网络"
+      },
+      {
+        "index": 16,
+        "query": "SASRec的时间复杂度主要来自哪个部分",
+        "session_id": "withreflect_16",
+        "answer_valid": true,
+        "step_count": 3,
+        "tool_call_count": 1,
+        "tool_names": [
+          "paper_search"
+        ],
+        "used_retrieval": true,
+        "reflect_times": 2,
+        "reflect_pass": true,
+        "cost_seconds": 9.4,
+        "answer_preview": "根据论文内容，SASRec的时间复杂度主要来自**自注意力机制（Self-Attention）部分**。具体而言：\n\n1. **核心来源**：SASRec基于自"
+      },
+      {
+        "index": 17,
+        "query": "层归一化LayerNorm的作用是什么",
+        "session_id": "withreflect_17",
+        "answer_valid": true,
+        "step_count": 2,
+        "tool_call_count": 1,
+        "tool_names": [
+          "paper_search"
+        ],
+        "used_retrieval": true,
+        "reflect_times": 1,
+        "reflect_pass": true,
+        "cost_seconds": 4.72,
+        "answer_preview": "根据论文内容，层归一化（LayerNorm）的作用可从以下方面说明：\n\n1. **公式定义**：论文给出 LayerNorm 的计算方式为\n   LayerNo"
+      },
+      {
+        "index": 18,
+        "query": "Dropout正则化的作用是什么",
+        "session_id": "withreflect_18",
+        "answer_valid": true,
+        "step_count": 3,
+        "tool_call_count": 1,
+        "tool_names": [
+          "paper_search"
+        ],
+        "used_retrieval": true,
+        "reflect_times": 2,
+        "reflect_pass": true,
+        "cost_seconds": 8.33,
+        "answer_preview": "根据论文内容，Dropout 正则化的作用主要体现在以下几个方面：\n\n1. **缓解过拟合问题**：论文指出，随着网络加深，模型容量增加会导致过拟合（overf"
+      },
+      {
+        "index": 19,
+        "query": "论文提出的四个研究问题RQ分别是什么",
+        "session_id": "withreflect_19",
+        "answer_valid": true,
+        "step_count": 2,
+        "tool_call_count": 1,
+        "tool_names": [
+          "paper_search"
+        ],
+        "used_retrieval": true,
+        "reflect_times": 1,
+        "reflect_pass": true,
+        "cost_seconds": 3.27,
+        "answer_preview": "论文提出的四个研究问题（RQ）分别是：\n\n- **RQ1**：Does SASRec outperform state-of-the-art models in"
+      },
+      {
+        "index": 20,
+        "query": "SASRec如何避免未来信息泄露，保证因果性",
+        "session_id": "withreflect_20",
+        "answer_valid": true,
+        "step_count": 3,
+        "tool_call_count": 2,
+        "tool_names": [
+          "paper_search",
+          "paper_qa"
+        ],
+        "used_retrieval": true,
+        "reflect_times": 1,
+        "reflect_pass": true,
+        "cost_seconds": 6.56,
+        "answer_preview": "抱歉，基于当前论文内容无法回答该问题。论文检索结果中未包含 SASRec 如何通过自注意力掩码或结构设计避免未来信息泄露、保证因果性的具体描述，结构化问答也未返"
+      },
+      {
+        "index": 21,
+        "query": "共享物品嵌入方案有什么好处",
+        "session_id": "withreflect_21",
+        "answer_valid": true,
+        "step_count": 2,
+        "tool_call_count": 1,
+        "tool_names": [
+          "paper_search"
+        ],
+        "used_retrieval": true,
+        "reflect_times": 1,
+        "reflect_pass": true,
+        "cost_seconds": 3.65,
+        "answer_preview": "根据论文知识库的检索与问答结果，当前论文内容中并未明确提及或定义“共享物品嵌入方案”这一概念，因此无法基于论文内容回答其具体好处。检索到的相关片段主要涉及序列推"
+      },
+      {
+        "index": 22,
+        "query": "去掉位置编码PE后，模型性能会怎么变化",
+        "session_id": "withreflect_22",
+        "answer_valid": true,
+        "step_count": 3,
+        "tool_call_count": 2,
+        "tool_names": [
+          "paper_search",
+          "paper_qa"
+        ],
+        "used_retrieval": true,
+        "reflect_times": 1,
+        "reflect_pass": true,
+        "cost_seconds": 6.75,
+        "answer_preview": "根据论文中的消融实验（Remove PE 变体），去掉位置编码 PE 后模型性能的变化如下：\n\n1. **机制变化**：移除位置编码 P 后，注意力权重仅取决于"
+      },
+      {
+        "index": 23,
+        "query": "SASRec默认的最大序列长度n是多少",
+        "session_id": "withreflect_23",
+        "answer_valid": true,
+        "step_count": 2,
+        "tool_call_count": 1,
+        "tool_names": [
+          "paper_search"
+        ],
+        "used_retrieval": true,
+        "reflect_times": 1,
+        "reflect_pass": true,
+        "cost_seconds": 3.64,
+        "answer_preview": "根据论文内容，SASRec默认的最大序列长度n为50。"
+      },
+      {
+        "index": 24,
+        "query": "注意力权重可视化揭示了什么行为规律",
+        "session_id": "withreflect_24",
+        "answer_valid": true,
+        "step_count": 3,
+        "tool_call_count": 1,
+        "tool_names": [
+          "paper_qa"
+        ],
+        "used_retrieval": true,
+        "reflect_times": 2,
+        "reflect_pass": false,
+        "cost_seconds": 7.74,
+        "answer_preview": "根据论文内容，注意力权重可视化揭示的行为规律是：模型能够发现物品的属性，并在相似物品之间赋予更大的权重。"
+      },
+      {
+        "index": 25,
+        "query": "SASRec和FISM模型有什么关联",
+        "session_id": "withreflect_25",
+        "answer_valid": true,
+        "step_count": 2,
+        "tool_call_count": 1,
+        "tool_names": [
+          "paper_search"
+        ],
+        "used_retrieval": true,
+        "reflect_times": 1,
+        "reflect_pass": true,
+        "cost_seconds": 3.92,
+        "answer_preview": "根据论文内容，SASRec与FISM模型存在以下关联：\n\n1. **简化等价关系**：论文指出，如果只使用一个自注意力层（不含前馈网络）、在物品上设置均匀注意力"
+      }
+    ]
+  },
+  "without_reflection": {
+    "paper_id": 15,
+    "query_count": 25,
+    "enable_reflection": false,
+    "metrics": {
+      "task_completion_rate": 1.0,
+      "avg_step_count": 2.16,
+      "retrieval_tool_rate": 1.0,
+      "avg_tool_calls": 1.12,
+      "avg_cost_seconds": 3.28,
+      "reflection_trigger_rate": 0.0,
+      "reflection_pass_rate": 0.0
+    },
+    "no_tool_queries": [],
+    "details": [
+      {
+        "index": 1,
+        "query": "SASRec的全称是什么",
+        "session_id": "noreflect_1",
+        "answer_valid": true,
+        "step_count": 2,
+        "tool_call_count": 1,
+        "tool_names": [
+          "paper_search"
+        ],
+        "used_retrieval": true,
+        "reflect_times": 0,
+        "reflect_pass": false,
+        "cost_seconds": 1.97,
+        "answer_preview": "根据论文内容，SASRec 的全称是 **Self-Attentive Sequential Recommendation**（自注意力序列推荐）。"
+      },
+      {
+        "index": 2,
+        "query": "SASRec的核心基础模块是什么",
+        "session_id": "noreflect_2",
+        "answer_valid": true,
+        "step_count": 2,
+        "tool_call_count": 1,
+        "tool_names": [
+          "paper_search"
+        ],
+        "used_retrieval": true,
+        "reflect_times": 0,
+        "reflect_pass": false,
+        "cost_seconds": 3.58,
+        "answer_preview": "根据论文内容，SASRec（Self-Attention based Sequential model）的核心基础模块主要包括：\n\n1. **嵌入层（Embed"
+      },
+      {
+        "index": 3,
+        "query": "SASRec训练使用的损失函数是什么",
+        "session_id": "noreflect_3",
+        "answer_valid": true,
+        "step_count": 2,
+        "tool_call_count": 1,
+        "tool_names": [
+          "paper_search"
+        ],
+        "used_retrieval": true,
+        "reflect_times": 0,
+        "reflect_pass": false,
+        "cost_seconds": 2.23,
+        "answer_preview": "SASRec 训练使用的损失函数是二元交叉熵损失（binary cross entropy loss）。论文中原文为：“we adopt the binary "
+      },
+      {
+        "index": 4,
+        "query": "BPR的全称是什么，属于哪类推荐方法",
+        "session_id": "noreflect_4",
+        "answer_valid": true,
+        "step_count": 2,
+        "tool_call_count": 1,
+        "tool_names": [
+          "paper_search"
+        ],
+        "used_retrieval": true,
+        "reflect_times": 0,
+        "reflect_pass": false,
+        "cost_seconds": 2.41,
+        "answer_preview": "BPR的全称是 **Bayesian Personalized Ranking（贝叶斯个性化排序）**。\n\n根据论文内容，它属于**基于隐式反馈学习个性化排序的"
+      },
+      {
+        "index": 5,
+        "query": "SASRec使用了什么优化器进行训练",
+        "session_id": "noreflect_5",
+        "answer_valid": true,
+        "step_count": 2,
+        "tool_call_count": 1,
+        "tool_names": [
+          "paper_search"
+        ],
+        "used_retrieval": true,
+        "reflect_times": 0,
+        "reflect_pass": false,
+        "cost_seconds": 2.49,
+        "answer_preview": "根据论文内容，SASRec 使用的优化器是 **Adam 优化器**（Adam optimizer）。论文中明确提到：\"The optimizer is the"
+      },
+      {
+        "index": 6,
+        "query": "残差连接在SASRec里起到什么作用",
+        "session_id": "noreflect_6",
+        "answer_valid": true,
+        "step_count": 2,
+        "tool_call_count": 1,
+        "tool_names": [
+          "paper_search"
+        ],
+        "used_retrieval": true,
+        "reflect_times": 0,
+        "reflect_pass": false,
+        "cost_seconds": 3.19,
+        "answer_preview": "根据论文内容，残差连接在SASRec中的作用主要体现在以下几个方面：\n\n1. **传播低层特征到高层**：残差网络的核心思想是通过残差连接将低层特征传播到更高层"
+      },
+      {
+        "index": 7,
+        "query": "SASRec为什么需要加入位置编码",
+        "session_id": "noreflect_7",
+        "answer_valid": true,
+        "step_count": 2,
+        "tool_call_count": 1,
+        "tool_names": [
+          "paper_search"
+        ],
+        "used_retrieval": true,
+        "reflect_times": 0,
+        "reflect_pass": false,
+        "cost_seconds": 3.51,
+        "answer_preview": "根据论文内容，SASRec 需要加入位置编码的原因主要有以下几点：\n\n1. **自注意力机制本身不感知顺序**：SASRec 基于自注意力（self-atten"
+      },
+      {
+        "index": 8,
+        "query": "SASRec和FPMC模型有什么关系",
+        "session_id": "noreflect_8",
+        "answer_valid": true,
+        "step_count": 2,
+        "tool_call_count": 1,
+        "tool_names": [
+          "paper_search"
+        ],
+        "used_retrieval": true,
+        "reflect_times": 0,
+        "reflect_pass": false,
+        "cost_seconds": 3.03,
+        "answer_preview": "根据论文内容，SASRec与FPMC的关系如下：\n\n1. **密切相关**：论文明确指出SASRec与Factorized Personalized Marko"
+      },
+      {
+        "index": 9,
+        "query": "论文实验用到了哪些公开数据集",
+        "session_id": "noreflect_9",
+        "answer_valid": true,
+        "step_count": 2,
+        "tool_call_count": 1,
+        "tool_names": [
+          "paper_search"
+        ],
+        "used_retrieval": true,
+        "reflect_times": 0,
+        "reflect_pass": false,
+        "cost_seconds": 3.36,
+        "answer_preview": "根据论文内容，实验使用的公开数据集包括：\n\n1. **Amazon**：来自 Amazon.com 的产品评论数据集，论文选取了其中两个顶级产品类别作为独立数据"
+      },
+      {
+        "index": 10,
+        "query": "实验采用了哪两个Top-N评价指标",
+        "session_id": "noreflect_10",
+        "answer_valid": true,
+        "step_count": 2,
+        "tool_call_count": 1,
+        "tool_names": [
+          "paper_search"
+        ],
+        "used_retrieval": true,
+        "reflect_times": 0,
+        "reflect_pass": false,
+        "cost_seconds": 2.27,
+        "answer_preview": "实验采用了两个常见的 Top-N 评价指标：**Hit Rate@10（Hit@10）** 和 **NDCG@10**。其中，Hit@10 统计真实的下一个物品"
+      },
+      {
+        "index": 11,
+        "query": "消融实验中去掉残差连接会对性能产生什么影响",
+        "session_id": "noreflect_11",
+        "answer_valid": true,
+        "step_count": 2,
+        "tool_call_count": 1,
+        "tool_names": [
+          "paper_search"
+        ],
+        "used_retrieval": true,
+        "reflect_times": 0,
+        "reflect_pass": false,
+        "cost_seconds": 3.41,
+        "answer_preview": "根据论文中的消融实验（Ablation Study）结果，去掉残差连接（Remove RC）会对模型性能产生显著的负面影响：\n\n1. **性能显著变差**：论文"
+      },
+      {
+        "index": 12,
+        "query": "SASRec默认配置有多少个自注意力块",
+        "session_id": "noreflect_12",
+        "answer_valid": true,
+        "step_count": 3,
+        "tool_call_count": 1,
+        "tool_names": [
+          "paper_search"
+        ],
+        "used_retrieval": true,
+        "reflect_times": 0,
+        "reflect_pass": false,
+        "cost_seconds": 3.04,
+        "answer_preview": "SASRec 默认配置中有 **2 个自注意力块**（self-attention blocks），即论文中的参数设置为 b=2。"
+      },
+      {
+        "index": 13,
+        "query": "GRU4Rec属于什么类型的序列推荐模型",
+        "session_id": "noreflect_13",
+        "answer_valid": true,
+        "step_count": 2,
+        "tool_call_count": 1,
+        "tool_names": [
+          "paper_search"
+        ],
+        "used_retrieval": true,
+        "reflect_times": 0,
+        "reflect_pass": false,
+        "cost_seconds": 3.21,
+        "answer_preview": "根据论文内容，GRU4Rec 属于**基于循环神经网络（RNN）的会话型序列推荐模型**。论文将其描述为“A seminal method that uses "
+      },
+      {
+        "index": 14,
+        "query": "SASRec在训练速度上相比Caser、GRU4Rec+有什么优势",
+        "session_id": "noreflect_14",
+        "answer_valid": true,
+        "step_count": 2,
+        "tool_call_count": 1,
+        "tool_names": [
+          "paper_search"
+        ],
+        "used_retrieval": true,
+        "reflect_times": 0,
+        "reflect_pass": false,
+        "cost_seconds": 2.88,
+        "answer_preview": "根据论文内容，SASRec在训练速度上相比Caser和GRU4Rec+具有明显优势，具体体现在：\n\n1. **每轮（epoch）训练时间更短**：SASRec每"
+      },
+      {
+        "index": 15,
+        "query": "Caser是基于什么结构的序列推荐模型",
+        "session_id": "noreflect_15",
+        "answer_valid": true,
+        "step_count": 3,
+        "tool_call_count": 2,
+        "tool_names": [
+          "paper_search",
+          "paper_qa"
+        ],
+        "used_retrieval": true,
+        "reflect_times": 0,
+        "reflect_pass": false,
+        "cost_seconds": 5.33,
+        "answer_preview": "Caser 是一种基于卷积神经网络（CNN）结构的序列推荐模型。它通过对最近 L 个物品的嵌入矩阵施加卷积操作来捕获高阶马尔可夫链；在论文中 Caser 被明确"
+      },
+      {
+        "index": 16,
+        "query": "SASRec的时间复杂度主要来自哪个部分",
+        "session_id": "noreflect_16",
+        "answer_valid": true,
+        "step_count": 2,
+        "tool_call_count": 1,
+        "tool_names": [
+          "paper_search"
+        ],
+        "used_retrieval": true,
+        "reflect_times": 0,
+        "reflect_pass": false,
+        "cost_seconds": 3.35,
+        "answer_preview": "根据论文内容，SASRec 的时间复杂度主要来自 **self-attention 模块**。论文指出 SASRec 在每个 epoch 的模型更新上仅花费 1"
+      },
+      {
+        "index": 17,
+        "query": "层归一化LayerNorm的作用是什么",
+        "session_id": "noreflect_17",
+        "answer_valid": true,
+        "step_count": 2,
+        "tool_call_count": 1,
+        "tool_names": [
+          "paper_search"
+        ],
+        "used_retrieval": true,
+        "reflect_times": 0,
+        "reflect_pass": false,
+        "cost_seconds": 3.42,
+        "answer_preview": "根据论文内容，层归一化（LayerNorm）的作用可以从以下几个方面说明：\n\n1. **具体操作定义**：论文给出了LayerNorm的计算公式——对输入向量 "
+      },
+      {
+        "index": 18,
+        "query": "Dropout正则化的作用是什么",
+        "session_id": "noreflect_18",
+        "answer_valid": true,
+        "step_count": 2,
+        "tool_call_count": 1,
+        "tool_names": [
+          "paper_search"
+        ],
+        "used_retrieval": true,
+        "reflect_times": 0,
+        "reflect_pass": false,
+        "cost_seconds": 3.21,
+        "answer_preview": "根据论文内容，Dropout正则化的作用主要体现在以下几个方面：\n\n1. **缓解过拟合问题**：论文指出，随着网络加深，模型容量增加会导致过拟合（overfi"
+      },
+      {
+        "index": 19,
+        "query": "论文提出的四个研究问题RQ分别是什么",
+        "session_id": "noreflect_19",
+        "answer_valid": true,
+        "step_count": 2,
+        "tool_call_count": 1,
+        "tool_names": [
+          "paper_search"
+        ],
+        "used_retrieval": true,
+        "reflect_times": 0,
+        "reflect_pass": false,
+        "cost_seconds": 3.05,
+        "answer_preview": "根据论文原文，四个研究问题（RQ）如下：\n\n- **RQ1**：What is the influence of various components in t"
+      },
+      {
+        "index": 20,
+        "query": "SASRec如何避免未来信息泄露，保证因果性",
+        "session_id": "noreflect_20",
+        "answer_valid": true,
+        "step_count": 3,
+        "tool_call_count": 2,
+        "tool_names": [
+          "paper_search",
+          "paper_qa"
+        ],
+        "used_retrieval": true,
+        "reflect_times": 0,
+        "reflect_pass": false,
+        "cost_seconds": 5.63,
+        "answer_preview": "抱歉，基于当前论文内容无法回答该问题。我先后通过论文检索工具查找了“因果性/未来信息泄露/掩码”以及“self-attention mask future it"
+      },
+      {
+        "index": 21,
+        "query": "共享物品嵌入方案有什么好处",
+        "session_id": "noreflect_21",
+        "answer_valid": true,
+        "step_count": 2,
+        "tool_call_count": 1,
+        "tool_names": [
+          "paper_search"
+        ],
+        "used_retrieval": true,
+        "reflect_times": 0,
+        "reflect_pass": false,
+        "cost_seconds": 2.87,
+        "answer_preview": "根据论文内容，共享物品嵌入方案的好处需要结合原文确认。从检索到的相关片段来看，论文在讨论嵌入设计时提到：在最后一层显式加入用户嵌入（如通过加法 r = (U +"
+      },
+      {
+        "index": 22,
+        "query": "去掉位置编码PE后，模型性能会怎么变化",
+        "session_id": "noreflect_22",
+        "answer_valid": true,
+        "step_count": 3,
+        "tool_call_count": 2,
+        "tool_names": [
+          "paper_search",
+          "paper_qa"
+        ],
+        "used_retrieval": true,
+        "reflect_times": 0,
+        "reflect_pass": false,
+        "cost_seconds": 6.48,
+        "answer_preview": "根据论文中的消融实验（RQ2，Table IV，d=50，四个数据集），去掉位置编码（Remove PE）后模型性能的变化如下：\n\n1. **注意力机制的变化*"
+      },
+      {
+        "index": 23,
+        "query": "SASRec默认的最大序列长度n是多少",
+        "session_id": "noreflect_23",
+        "answer_valid": true,
+        "step_count": 2,
+        "tool_call_count": 1,
+        "tool_names": [
+          "paper_search"
+        ],
+        "used_retrieval": true,
+        "reflect_times": 0,
+        "reflect_pass": false,
+        "cost_seconds": 2.11,
+        "answer_preview": "根据论文内容，SASRec 的默认最大序列长度设为 **n = 50**。论文在实验设置中说明，对所有数据集默认使用最大序列长度 n = 50；同时 Table"
+      },
+      {
+        "index": 24,
+        "query": "注意力权重可视化揭示了什么行为规律",
+        "session_id": "noreflect_24",
+        "answer_valid": true,
+        "step_count": 2,
+        "tool_call_count": 1,
+        "tool_names": [
+          "paper_search"
+        ],
+        "used_retrieval": true,
+        "reflect_times": 0,
+        "reflect_pass": false,
+        "cost_seconds": 3.09,
+        "answer_preview": "根据论文中的注意力权重可视化分析，主要揭示了以下行为规律：\n\n1. **物品属性发现与相似性加权**：可视化结果显示，模型能够发现物品的属性特征，并在相似物品之"
+      },
+      {
+        "index": 25,
+        "query": "SASRec和FISM模型有什么关联",
+        "session_id": "noreflect_25",
+        "answer_valid": true,
+        "step_count": 2,
+        "tool_call_count": 1,
+        "tool_names": [
+          "paper_search"
+        ],
+        "used_retrieval": true,
+        "reflect_times": 0,
+        "reflect_pass": false,
+        "cost_seconds": 2.86,
+        "answer_preview": "根据论文内容，SASRec与FISM模型存在明确的关联，具体如下：\n\n1. **SASRec可退化为FISM**：论文指出，如果只使用一个self-attent"
+      }
+    ]
+  }
+}
