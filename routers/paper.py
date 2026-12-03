@@ -200,25 +200,21 @@ def paper_qa(
 
 
 # Agent 智能问答
-@router.get("/{paper_id}/agent-qa", summary="论文智能Agent问答（ReAct+反思）")
+@router.get("/{paper_id}/agent-qa", summary="论文智能Agent问答（LangGraph版，支持多轮对话）")
 def paper_agent_qa(
     paper_id: int,
     query: str,
     enable_reflection: bool = True,
+    session_id: str = "default",  # 新增参数
     conn = Depends(get_db)
 ):
-    """
-    智能体问答接口
-    - enable_reflection: 是否开启自我反思校验，默认开启
-    """
-    # 校验论文是否存在
     paper = get_paper_by_id(conn, paper_id)
     if not paper:
         return error_response(code=404, message="论文不存在")
-
     try:
         agent = PaperAgent(paper_id)
-        result = agent.run(query, enable_reflection=enable_reflection)
+        # 把session_id传进去
+        result = agent.run(query, enable_reflection=enable_reflection, session_id=session_id)
         return success_response(data=result, message="Agent问答完成")
     except Exception as e:
         logger.error(f"Agent接口异常: {str(e)}")

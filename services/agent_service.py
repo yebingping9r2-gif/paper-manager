@@ -8,8 +8,9 @@ from utils.exceptions import PaperManagerError
 from services.vector_store import PaperVectorStore
 from services.rag_service import rag_answer
 from llm.client import chat_with_llm
-
-
+from langgraph.checkpoint.memory import InMemorySaver
+# 全局单例：内存检查点，所有PaperAgent实例共享，保证会话状态不丢失
+_memory_saver = InMemorySaver()
 # ===================== 1. 全局状态定义 =====================
 class PaperAgentState(TypedDict):
     """LangGraph 全局状态，所有节点共享，自动合并更新"""
@@ -312,11 +313,11 @@ Final Answer: 完整的回答内容
         # 强制结束直接输出
         workflow.add_edge("force_end", END)
 
-        # 编译
-        return workflow.compile()
+        # 使用全局单例检查点，不要在这里新建
+        return workflow.compile(checkpointer=_memory_saver)
 
     # ===================== 对外主入口（完全兼容原有接口） =====================
-    def run(self, query: str, enable_reflection: bool = True) -> dict:
+    def run(self, query: str, enable_reflection: bool = True, session_id: str = "default") -> dict:
         """
         执行完整Agent流程
         :param enable_reflection: 是否开启自我反思校验
@@ -330,10 +331,18 @@ Final Answer: 完整的回答内容
                 "max_steps": self.max_react_steps,
                 "reflect_times": 0,
                 "max_reflect": self.max_reflect_times if enable_reflection else 0,
-                "reflect_pass": False
+                "reflect_pass": False,
+                # 每轮必须清空上一轮遗留的中间结果，否则会直接复用旧答案
+                "draft_answer": "",
+                "tool_name": "",
+                "tool_input": "",
+                "tool_result": "",
+                "reflection_detail": ""
             }
-
-            result = self.app.invoke(initial_state)
+            # ========== 会话配置：paper_id + session_id 共同决定会话，避免跨论文串味 ==========
+            thread_id = f"{self.paper_id}:{session_id}"
+            config = {"configurable": {"thread_id": thread_id}}
+            result = self.app.invoke(initial_state, config=config)
 
             reflect_info = None
             if enable_reflection:
@@ -348,7 +357,10 @@ Final Answer: 完整的回答内容
                 "paper_id": self.paper_id,
                 "query": query,
                 "final_answer": result.get("final_answer", ""),
-                "reflection": reflect_info
+                "reflection": reflect_info,
+                "session_id": session_id,
+                "thread_id": thread_id,                                  # 看真实会话键
+                "history_messages": len(result.get("messages", []))  # 看累积历史条数
             }
 
         except Exception as e:
