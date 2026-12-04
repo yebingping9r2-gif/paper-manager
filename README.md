@@ -42,6 +42,12 @@
 - **多重兜底**：最大思考步数限制防死循环、最大反思次数限制防无限重写、工具异常降级、状态残留清理
 - **可观测性**：返回 `trace` 字段暴露执行步数、工具调用序列、反思次数与结果，支撑评测与线上排查
 
+#### 执行流程图
+
+![LangGraph 执行图](docs/agent-langgraph-flow.png)
+
+图中包含两个独立循环：`tool → thought` 为无条件的 ReAct 循环（上限 4 步），`reflection → thought` 为条件触发的重写循环（仅质检不合格时进入，上限 2 次）。`thought` 节点被两条路径复用，决策逻辑只维护一份。
+
 ## 项目架构
 ```
 paper-manager/
@@ -63,36 +69,28 @@ paper-manager/
 
 ## 快速开始
 ### 环境要求
-- Python 3.9+
-- PostgreSQL 14+
-- （可选）NVIDIA GPU，支持 CUDA 加速向量计算
+- Docker Engine 与 Docker Compose。Windows 可使用 Docker Desktop 的 WSL 2 后端。
+- 使用问答接口时，需要一个兼容 OpenAI Chat Completions 接口的 API Key。
 
 ### 部署步骤
 1.  克隆仓库
     ```bash
-    git clone https://github.com/你的GitHub用户名/paper-manager.git
+    git clone https://github.com/yebingping9r2-gif/paper-manager.git
     cd paper-manager
     ```
 
-2.  安装依赖
+2.  配置环境变量。PowerShell 使用 `Copy-Item .env.example .env`，Bash 使用 `cp .env.example .env`。
+    在 `.env` 中设置数据库密码 `DB_PASSWORD`。使用问答接口前，填写 `LLM_API_KEY`。
+
+3.  构建并启动应用与 PostgreSQL
     ```bash
-    pip install -r requirements.txt
+    docker compose up -d --build
     ```
 
-3.  配置文件
-    - 复制 `config/db_config.py.example` 为 `config/db_config.py`，填写本地 PostgreSQL 连接信息
-    - 复制 `config/llm_config.py.example` 为 `config/llm_config.py`，填写大模型 API 地址与密钥
+4.  访问接口文档：[http://localhost:8000/docs](http://localhost:8000/docs)
 
-4.  初始化数据库
-    执行建表 SQL，创建论文信息表。
-
-5.  启动服务
-    ```bash
-    python -m uvicorn api_main:app --reload
-    ```
-
-6.  访问接口文档
-    打开浏览器访问：[http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)
+查看运行状态：`docker compose ps`；查看应用日志：`docker compose logs -f app`。
+执行 `docker compose down` 会停止服务并保留数据；`docker compose down -v` 会删除数据库与模型缓存卷。
 
 ## 核心接口说明
 | 接口 | 方法 | 说明 |

@@ -1,0 +1,37 @@
+# ============ 不需要进镜像的东西 ============
+# 说明：.dockerignore 控制 build 时哪些文件不发送给 Docker 守护进程
+# 它和 .gitignore 是两套独立规则，别混用
+
+# Python 缓存
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+
+# 版本控制与编辑器
+.git/
+.gitignore
+.vscode/
+.idea/
+
+# 敏感配置：密钥在运行时通过 env_file 注入，绝不能烧进镜像
+.env
+
+# 运行时产物：容器里由 volume 挂载，镜像里不需要
+uploads/
+vector_indexes/
+logs/
+models/
+
+# 文档与本地脚本
+docs/
+*.md
+test_*.py
+langgraph_minimal_demo.py
+eval/agent_eval_result.json
+eval/retrieval_eval_result.json
+
+# 虚拟环境（如果你有）
+venv/
+.venv/

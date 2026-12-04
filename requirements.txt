@@ -7,6 +7,7 @@ faiss-cpu>=1.8.0
 numpy>=1.26.0
 torch>=2.1.0
 sentence-transformers>=2.7.0
+langgraph==1.2.25
 rank-bm25>=0.2.2
 jieba>=0.42.1
 requests>=2.31.0
