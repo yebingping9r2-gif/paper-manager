@@ -11,3 +11,9 @@ class PaperUpdate(BaseModel):
     author: str | None = None
     publish_year: int | None = None
     abstract: str | None = None
+
+class PaperSummary(BaseModel):
+    title: str
+    author: str | None = None
+    publish_year: int | None = None
+    abstract: str

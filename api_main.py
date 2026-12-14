@@ -14,7 +14,7 @@ from routers.paper import router as paper_router
 # 创建 FastAPI 应用
 app = FastAPI(
     title="论文管理API",
-    description="阶段A项目FastAPI版本 - 模块化结构"
+    description="项目FastAPI版本 - 模块化结构"
 )
 # ========== 新增：CORS 跨域配置 ==========
 app.add_middleware(

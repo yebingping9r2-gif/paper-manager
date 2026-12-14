@@ -13,7 +13,7 @@ from dao.paper_dao import (
     update_paper,
     delete_paper,
 )
-from schemas.paper import PaperCreate, PaperUpdate
+from schemas.paper import PaperCreate, PaperUpdate, PaperSummary
 from utils.response import success_response, error_response
 from services.vector_store import PaperVectorStore
 from utils.pdf_parser import extract_text_from_pdf
@@ -35,6 +35,18 @@ def get_paper_list(keyword: str | None = None, conn = Depends(get_db)):
     papers = list_papers(conn,keyword)
     return success_response(data=papers, message="查询成功")
     #return {"code": 200, "message": "查询成功", "data": papers}
+
+@router.get("/{paper_id}/summary", summary="查询论文摘要")
+def get_paper_summary(paper_id: int, conn=Depends(get_db)):
+    paper = get_paper_by_id(conn, paper_id)
+    abstract_preview = (paper["abstract"] or "")[:100]
+    summary = PaperSummary(
+    title=paper["title"],
+    author=paper["author"],
+    publish_year=paper["publish_year"],
+    abstract=abstract_preview
+    )
+    return success_response(data=summary, message="查询成功")
 
 # 2. 根据ID查询单篇论文
 @router.get("/{paper_id}", summary="根据ID查询论文")
